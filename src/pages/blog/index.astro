@@ -53,6 +53,7 @@ const years = Map.groupBy(entries, ({ post }) =>
               title={`${words.toLocaleString("en-US")} words`}
               style={`--share: ${words / longest}`}
             >
+              <span class="bar-track" aria-hidden="true"><i /></span>
               <span>{minutes} min</span>
               <span class="sr"> read</span>
             </post-length>
@@ -163,24 +164,37 @@ const years = Map.groupBy(entries, ({ post }) =>
     }
   }
 
-  /* How long a post is, as a bar in the heatmap's green: its share of
-     the longest post on the site. */
+  /* How long a post is, as a proportional bar in the heatmap's green on a
+     quiet full-width track so short posts read cleanly against the longest. */
   post-length {
     display: grid;
     justify-items: end;
+    align-self: start;
     gap: 0.3rem;
+    padding-block-start: 0.45em;
     font-family: var(--font-mono);
     font-feature-settings: normal;
     font-size: var(--step--2);
     letter-spacing: 0;
     color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
 
-    &::before {
-      content: "";
-      inline-size: max(0.25rem, calc(var(--share) * 100%));
+    .bar-track {
+      display: flex;
+      justify-content: flex-end;
+      inline-size: 100%;
       block-size: 3px;
+      overflow: hidden;
       border-radius: var(--radius-full);
-      background-color: var(--heat-2);
+      background-color: var(--neutral-a3);
+
+      i {
+        display: block;
+        inline-size: max(0.25rem, calc(var(--share) * 100%));
+        block-size: 100%;
+        border-radius: var(--radius-full);
+        background-color: var(--heat-2);
+      }
     }
 
     @media (width < 40rem) {

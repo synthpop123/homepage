@@ -156,15 +156,16 @@ export function watchedLabel(watched: string, today: string): string {
 }
 
 /**
- * The tokens tile's label. The figure is the seven days ending on the
- * payload's day, which is today only while the payload is: a cached copy
- * painted after a failed refresh, or a page left open past midnight,
- * names the day its week ends on instead of passing it off as this one.
+ * The tokens tile's period label (beside "Tokens"). The figure is the seven
+ * days ending on the payload's day, which is today only while the payload
+ * is: a cached copy painted after a failed refresh, or a page left open
+ * past midnight, names the day its week ends on instead of passing it off
+ * as this one.
  */
 export function tokensLabel(day: string, today: string): string {
   return day >= today
-    ? "Tokens · 7 days"
-    : `Tokens · 7 days to ${monthDay.format(dayInstant(day))}`
+    ? "7 days"
+    : `7 days to ${monthDay.format(dayInstant(day))}`
 }
 
 /** ["$61.40", "today 15.6M"]: the week's cost, then the payload's day on

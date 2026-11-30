@@ -67,7 +67,10 @@ const isCurrent = standalone || normalizePath(Astro.url.pathname) === href
 
     img {
       flex-shrink: 0;
+      margin-block-start: 0.125rem;
       border-radius: var(--radius-full);
+      outline: var(--hairline) solid var(--border);
+      outline-offset: calc(-1 * var(--hairline));
     }
 
     author-info {

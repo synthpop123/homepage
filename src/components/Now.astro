@@ -62,7 +62,10 @@ const { endpoint = NOW.endpoint } = Astro.props
       <a class="now-link" href="/tokens">
         <span class="now-mark" aria-hidden="true"><Claude /></span>
         <span class="now-side">
-          <span class="now-label">Tokens · 7 days</span>
+          <span class="now-label">
+            <span>Tokens</span>
+            <span class="now-period">7 days</span>
+          </span>
           <span class="now-bars" aria-hidden="true">
             {Array.from({ length: 14 }, () => <i />)}
           </span>
@@ -172,8 +175,8 @@ const { endpoint = NOW.endpoint } = Astro.props
       padding: 0;
     }
 
-    /* One surface for every tile: a neutral 3 fill and an 8px corner, no
-       border, so the grid reads as one object cut into parts. */
+    /* Radix step 2 subtle surface + step 6 hairline border at rest,
+       stepping cleanly to 3/7 on hover and 4/8 when pressed. */
     .now-link {
       position: relative;
       display: flex;
@@ -182,8 +185,9 @@ const { endpoint = NOW.endpoint } = Astro.props
       min-inline-size: 0;
       padding: var(--space-s);
       overflow: hidden;
+      border: var(--hairline) solid var(--border);
       border-radius: var(--radius-lg);
-      background-color: var(--muted);
+      background-color: var(--surface);
       color: var(--foreground);
       text-decoration: none;
       isolation: isolate;
@@ -191,12 +195,14 @@ const { endpoint = NOW.endpoint } = Astro.props
 
     @media (hover: hover) {
       .now-link[href]:hover {
-        background-color: var(--muted-hover);
+        background-color: var(--muted);
+        border-color: var(--border-strong);
       }
     }
 
     .now-link[href]:active {
-      background-color: var(--muted-active);
+      background-color: var(--muted-hover);
+      border-color: var(--border-hover);
     }
 
     /* A brand mark as the tile's backdrop, large, faint and cropped by its
@@ -363,13 +369,14 @@ const { endpoint = NOW.endpoint } = Astro.props
         display: flex;
         flex-direction: column;
         gap: var(--space-3xs);
-        padding: var(--space-xl) var(--space-s) var(--space-s);
-        /* Radix Black A10 to A8; the words in White and White A10. */
+        padding: var(--space-2xl) var(--space-s) var(--space-s);
+        /* Radix Black A10 to A8; deeper foot keeps bright posters legible. */
         background-image: linear-gradient(
           to top,
-          var(--black-a10),
-          var(--black-a8) 50%,
-          transparent
+          var(--black-a10) 0%,
+          var(--black-a10) 34%,
+          var(--black-a8) 68%,
+          transparent 100%
         );
         color: var(--white-a12);
       }
@@ -404,7 +411,8 @@ const { endpoint = NOW.endpoint } = Astro.props
 
       /* An inset hairline, so a pale poster keeps its edge on a pale page. */
       .now-link {
-        outline: var(--hairline) solid var(--neutral-a6);
+        border: 0;
+        outline: var(--hairline) solid var(--border);
         outline-offset: calc(-1 * var(--hairline));
       }
 
@@ -460,10 +468,14 @@ const { endpoint = NOW.endpoint } = Astro.props
       }
     }
 
+    .now-period {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     .now-figure {
       min-block-size: 1lh;
-      margin-block-start: auto;
-      padding-block-start: var(--space-s);
+      margin-block-start: var(--space-2xs);
       font-size: var(--step-1);
       font-weight: var(--font-weight-medium);
       font-variant-numeric: tabular-nums;
@@ -723,6 +735,7 @@ const { endpoint = NOW.endpoint } = Astro.props
 
       [data-tile="portfolio"] .now-info {
         flex: 0 0 10rem;
+        justify-content: center;
       }
 
       .now-chart {
@@ -754,7 +767,7 @@ const { endpoint = NOW.endpoint } = Astro.props
       block-size: 0.85em;
       margin-block: 0.2em;
       border-radius: var(--radius-sm);
-      background-color: var(--neutral-4);
+      background-color: var(--neutral-3);
     }
 
     .sk-title {

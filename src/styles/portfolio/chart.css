@@ -149,7 +149,7 @@ portfolio-feed {
     flex-wrap: wrap;
     align-items: center;
     gap: 2px;
-    min-block-size: 1.75rem;
+    min-block-size: 1.875rem;
   }
 
   .range-tabs button,

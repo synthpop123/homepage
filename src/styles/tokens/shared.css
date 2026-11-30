@@ -277,7 +277,7 @@ tokens-dashboard {
   .tk-chart-bars[data-skeleton],
   .tk-chart-legend [data-skeleton] .chip,
   .tk-device[data-skeleton] .dot {
-    background-color: var(--neutral-4);
+    background-color: var(--neutral-3);
   }
 
   .tk-chart-bars[data-skeleton] {
@@ -286,7 +286,7 @@ tokens-dashboard {
   }
 
   .tk-donut[data-skeleton] circle {
-    stroke: var(--neutral-4);
+    stroke: var(--neutral-3);
   }
 }
 }

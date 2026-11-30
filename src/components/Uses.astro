@@ -96,8 +96,7 @@ const MARKS: Record<UsesIcon, typeof LaptopIcon> = {
     }
   }
 
-  /* A tile like the home page's: a neutral 3 fill and an 8px corner, no
-     border. */
+  /* Radix step 2 subtle surface + step 6 hairline border. */
   dl > div {
     position: relative;
     display: flex;
@@ -105,8 +104,9 @@ const MARKS: Record<UsesIcon, typeof LaptopIcon> = {
     gap: var(--space-3xs);
     padding: var(--space-s);
     overflow: hidden;
+    border: var(--hairline) solid var(--border);
     border-radius: var(--radius-lg);
-    background-color: var(--muted);
+    background-color: var(--surface);
     line-height: 1.4;
     isolation: isolate;
 
@@ -115,11 +115,11 @@ const MARKS: Record<UsesIcon, typeof LaptopIcon> = {
       grid-column: span 2;
     }
 
-    /* Two across, a card is as tall as its words. Three across, the
-       words are short enough that the mark would crowd them, so the
-       card keeps a little room under them. */
+    /* Two across, a card is as tall as its words. Three across, give
+       bottom breathing room so captions stay clear of the corner mark. */
     @container (width >= 34rem) {
-      min-block-size: 7rem;
+      min-block-size: 7.75rem;
+      padding-block-end: var(--space-m);
     }
   }
 
@@ -137,19 +137,17 @@ const MARKS: Record<UsesIcon, typeof LaptopIcon> = {
 
   /* The mark has to live in the dt (a dl's div admits only dt and dd), but
      it is positioned against the card, so where it sits in the markup
-     costs the layout nothing. It is the card's backdrop rather than a
-     chip beside its name: drawn large in neutral A3 and cropped by the
+     costs the layout nothing. Drawn large in neutral A3 and cropped by the
      corner, it says what the thing is before the words do, and costs the
-     text no width. The stroke is thinned so it scales up as a line
-     drawing instead of a slab. */
+     text no width. */
   .mark {
     position: absolute;
     z-index: -1;
-    inset-block-end: -0.15em;
-    inset-inline-end: -0.15em;
+    inset-block-end: -0.2em;
+    inset-inline-end: -0.18em;
     font-size: 4.5rem;
     line-height: 0;
-    color: var(--neutral-a4);
+    color: var(--neutral-a3);
 
     & :global(g) {
       stroke-width: 1.25;

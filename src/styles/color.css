@@ -190,11 +190,12 @@
   /* Secondary text. Radix keeps two text steps; nothing reads fainter. */
   --muted-foreground:   var(--neutral-11);
   --destructive:        var(--red-11);
-  /* Hairlines (--hairline): separators at step 6, the edge of a control
-     at step 7. Alpha steps, so a line drawn over a tile stays a step
-     darker than the tile instead of fading into it. */
+  /* Hairlines (--hairline): subtle separators at step 6, UI element borders
+     at step 7, hovered element borders at step 8. Alpha steps, so a line
+     drawn over a surface stays a step darker instead of fading into it. */
   --border:             var(--neutral-a6);
   --border-strong:      var(--neutral-a7);
+  --border-hover:       var(--neutral-a8);
   /* The accent, used sparingly: a hovered link's underline, reading
      progress, selection, focus and live-data marks. --accent-fill is
      the solid step for shapes; --accent is the text step. A shape in
@@ -257,6 +258,7 @@
     --muted-foreground: var(--neutral-12);
     --border:           var(--neutral-a8);
     --border-strong:    var(--neutral-a9);
+    --border-hover:     var(--neutral-a10);
     --accent-fill:      var(--grass-11);
   }
 }

@@ -10,7 +10,10 @@ const posts = (await getPosts()).slice(0, 5)
 
 <Layout crumbs={[{ label: "404", href: "/404" }]}>
   <MetaPage slot="head" title="404" noindex />
-  <PageTitle>Page not found</PageTitle>
+  <PageTitle>
+    Page not found
+    <a slot="aside" href="/">Home</a>
+  </PageTitle>
   <p>This page has moved or never existed.</p>
   <PostList posts={posts} />
 </Layout>

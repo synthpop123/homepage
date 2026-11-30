@@ -155,7 +155,12 @@ const runs = (tile: HTMLElement, values: string[]) =>
     ?.replaceChildren(...values.map((run) => el("span", undefined, run)))
 
 export function renderTokens(tile: HTMLElement, site: Site, today: string) {
-  text(tile, ".now-label", tokensLabel(site.today, today))
+  tile
+    .querySelector(".now-label")
+    ?.replaceChildren(
+      el("span", undefined, "Tokens"),
+      el("span", "now-period", tokensLabel(site.today, today)),
+    )
   const tokens = site.tokens
   if (!tokens) return empty(tile, "—")
   delete tile.dataset.empty

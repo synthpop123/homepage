@@ -51,21 +51,22 @@ tokens-dashboard {
     align-content: start;
     padding: var(--space-s);
     overflow: hidden;
+    border: var(--hairline) solid var(--border);
     border-radius: var(--radius-lg);
     isolation: isolate;
   }
 
   /* The vendor mark as the card's backdrop, cropped by its corner (the
-     Uses cards do the same with theirs): the vendor's hue at 12%. */
+     Uses cards do the same with theirs): the vendor's hue at 8%. */
   .tk-plans .plan-mark {
     position: absolute;
     z-index: -1;
-    inset-block-end: -1.25rem;
-    inset-inline-end: -1.25rem;
+    inset-block-end: -1.5rem;
+    inset-inline-end: -1.5rem;
     inline-size: 8rem;
     block-size: 8rem;
     color: var(--p);
-    opacity: 0.12;
+    opacity: 0.08;
     pointer-events: none;
   }
 
@@ -74,11 +75,11 @@ tokens-dashboard {
     block-size: 100%;
   }
 
-  /* A tile like the home page's: neutral 3, no border. [data-p] carries
+  /* Radix step 2 subtle surface + step 6 hairline border. [data-p] carries
      the vendor's hue for the meters and the mark, not for the card. */
   .tk-plans .tk-plan,
   .tk-plans .tk-plan[data-p] {
-    background-color: var(--muted);
+    background-color: var(--surface);
   }
 
   /* Mark, name and tier read as one phrase on one line — "Codex Team"
@@ -330,9 +331,10 @@ tokens-dashboard {
     gap: 0.4em;
     min-inline-size: 0;
     padding: var(--space-3xs) var(--space-2xs);
-    border: var(--hairline) solid var(--border-strong);
-    border-radius: var(--radius-md);
-    font-size: var(--step--1);
+    background-color: var(--background);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: var(--step--2);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     color: var(--muted-foreground);
@@ -345,7 +347,7 @@ tokens-dashboard {
 
   /* The one to spend next: ink, and its mark in the plan's hue. */
   .tk-plans .credit[data-next] {
-    border-color: var(--neutral-8);
+    border-color: var(--border-hover);
     color: var(--foreground);
   }
 

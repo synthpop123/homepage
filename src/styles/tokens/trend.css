@@ -260,7 +260,7 @@ tokens-dashboard {
 
   .tk-rhythm-plot[data-skeleton] {
     border-radius: var(--radius-sm);
-    background-color: var(--neutral-4);
+    background-color: var(--neutral-3);
   }
 }
 }

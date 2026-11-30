@@ -155,10 +155,11 @@
   block-size: 1.1em;
 }
 
-/* A skeleton's bar, and the artwork it stands beside. */
+/* A skeleton's bar, and the artwork it stands beside: Radix step 3
+   subtle fill at rest. */
 .sk-line,
 [data-skeleton] :is(.cover, .poster) {
-  background-color: var(--neutral-4);
+  background-color: var(--neutral-3);
 }
 
 .sk-line {

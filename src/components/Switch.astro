@@ -52,7 +52,7 @@ const stats = ["Playtime", "Games", "", "Per active day"]
       ))}
     </ol>
   </div>
-  <p class="feed-fallback" hidden>Couldn't load the play activity right now.</p>
+  <p class="feed-fallback" hidden>Unable to load play activity.</p>
 </switch-feed>
 
 <script>
@@ -116,9 +116,17 @@ const stats = ["Playtime", "Games", "", "Per active day"]
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: var(--radius-md);
-    background-color: var(--muted);
-    outline: var(--hairline) solid var(--neutral-a6);
+    background-color: var(--surface);
+    outline: var(--hairline) solid var(--border);
     outline-offset: calc(-1 * var(--hairline));
+  }
+
+  switch-feed :global(.switch-item:not([data-skeleton]) .cover:not(:has(img))) {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 5px,
+      var(--neutral-a3) 5px 6px
+    );
   }
 
   switch-feed :global(.cover img) {
