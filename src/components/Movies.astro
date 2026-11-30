@@ -30,7 +30,7 @@ const profileUrl = `https://letterboxd.com/${LETTERBOXD.username}/`
       ))}
   </ol>
   <p class="feed-fallback" hidden>
-    Couldn’t load right now — browse them on
+    Unable to load films. View on
     <a href={profileUrl} target="_blank" rel="noopener noreferrer">Letterboxd</a
     >.
   </p>
@@ -114,11 +114,19 @@ const profileUrl = `https://letterboxd.com/${LETTERBOXD.username}/`
     aspect-ratio: 2 / 3;
     overflow: hidden;
     border-radius: var(--radius-md);
-    background-color: var(--muted);
+    background-color: var(--surface);
     /* An inset hairline, so a pale poster keeps its edge on a pale page
        without a border changing its size. */
-    outline: var(--hairline) solid var(--neutral-a6);
+    outline: var(--hairline) solid var(--border);
     outline-offset: calc(-1 * var(--hairline));
+  }
+
+  movies-feed :global(.movie-card:not([data-skeleton]) .poster:not(:has(img))) {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 8px,
+      var(--neutral-a2) 8px 9px
+    );
   }
 
   movies-feed :global(.poster img) {

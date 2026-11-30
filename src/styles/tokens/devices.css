@@ -27,8 +27,9 @@ tokens-dashboard {
     align-content: start;
     padding: var(--space-s);
     overflow: hidden;
+    border: var(--hairline) solid var(--border);
     border-radius: var(--radius-lg);
-    background-color: var(--muted);
+    background-color: var(--surface);
     isolation: isolate;
   }
 

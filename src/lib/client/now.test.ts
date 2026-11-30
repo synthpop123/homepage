@@ -68,10 +68,8 @@ describe("watchedLabel", () => {
 
 describe("tokensLabel", () => {
   it("names the day its week ends on unless that is today", () => {
-    expect(tokensLabel("2026-09-27", "2026-09-27")).toBe("Tokens · 7 days")
-    expect(tokensLabel("2026-09-26", "2026-09-27")).toBe(
-      "Tokens · 7 days to Sep 26",
-    )
+    expect(tokensLabel("2026-09-27", "2026-09-27")).toBe("7 days")
+    expect(tokensLabel("2026-09-26", "2026-09-27")).toBe("7 days to Sep 26")
   })
 })
 

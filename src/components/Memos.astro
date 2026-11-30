@@ -25,11 +25,11 @@ const profileUrl = `${MASTODON.instance}/@${MASTODON.username}`
       ))}
   </ol>
   <p class="memos-empty feed-fallback" hidden>
-    No notes here yet — say hi on
+    No notes yet. View on
     <a href={profileUrl} target="_blank" rel="noopener noreferrer">Mastodon</a>.
   </p>
   <p class="feed-fallback" hidden>
-    Couldn’t load memos right now — read them on
+    Unable to load memos. View on
     <a href={profileUrl} target="_blank" rel="noopener noreferrer">Mastodon</a>.
   </p>
 </memos-feed>
@@ -334,7 +334,7 @@ const profileUrl = `${MASTODON.instance}/@${MASTODON.username}`
   }
 
   memos-feed :global(.memos-list > .memo-year[data-skeleton]::after) {
-    background-color: var(--neutral-4);
+    background-color: var(--neutral-3);
   }
 
   .sk-year {
@@ -352,9 +352,6 @@ const profileUrl = `${MASTODON.instance}/@${MASTODON.username}`
     inline-size: min(26rem, 100%);
     block-size: 14rem;
     border-radius: var(--radius-lg);
-  }
-
-  .sk-media {
-    background-color: var(--neutral-4);
+    background-color: var(--neutral-3);
   }
 </style>

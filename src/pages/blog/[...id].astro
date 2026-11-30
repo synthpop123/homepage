@@ -143,16 +143,12 @@ const chromeLang = lang === SITE.locale ? undefined : SITE.locale
     }
   }
 
-  /* Tags close the header, set apart from the meta row and nearer the
-     body they index. Astro leaves `:has()` arguments unscoped, so the
-     child component's element is named bare (a :global() here would
-     ship verbatim, and the browser would drop the rule). */
+  /* A 0.5px hairline closes the header so metadata and tags sit cleanly
+     apart from the body prose. */
   header {
     margin-block-end: var(--space-m);
-
-    &:has(post-tags) {
-      margin-block-end: var(--space-xs);
-    }
+    padding-block-end: var(--space-s);
+    border-block-end: var(--hairline) solid var(--border);
 
     h1 {
       font-size: var(--step-1);
