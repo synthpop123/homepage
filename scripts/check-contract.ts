@@ -23,6 +23,7 @@ import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { API } from "../src/consts"
 import * as flights from "../src/lib/client/flights"
+import * as homelab from "../src/lib/client/homelab"
 import * as memos from "../src/lib/client/memos"
 import * as movies from "../src/lib/client/movies"
 import * as music from "../src/lib/client/music"
@@ -43,6 +44,7 @@ const DECODERS: Record<
   memos,
   portfolio,
   now,
+  homelab,
 }
 
 const SIBLING = path.resolve(

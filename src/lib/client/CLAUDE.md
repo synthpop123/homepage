@@ -24,4 +24,5 @@ Every live section reads **cf-workers-api** (sibling repo `../cf-workers-api`), 
   - **Movies**: Letterboxd diary as a poster wall (posters mirrored to `img.lkwplus.com`).
   - **Music**: Koito stats, heatmap and last listens; `/misc` asks for 11 (a lead + two even columns of ten), matching `LISTENS` in cf-workers-api.
   - **Switch**: catalog ranked by lifetime play time, each row a bar with the recent share in the heatmap's green. Playtime is time in games (the worker's `daily_games`), not console time. Prices/titles come from the worker.
+- **Homelab** (`homelab.ts`): decoder, fixture and test only — no section draws `/homelab/site` yet. It exists so `check:contract` holds it to the Worker like every other view; a section that reads it adds its runtime and component beside it.
 - **`/memos`** (`Memos.astro`, `memos.ts`, `memos-feed/`): latest Mastodon statuses from `/memos/site` as a year-grouped thread. Status HTML is Mastodon's own, so `memos-feed/sanitize.ts` (allow-list, needs `DOMParser`) is the security boundary; every URL goes through `safeHttpUrl`.
