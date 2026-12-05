@@ -122,3 +122,69 @@ describe("Radix Colors", () => {
     expect(alphas.map(([m]) => m)).toEqual([])
   })
 })
+
+const stripCssComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "")
+
+const LAYER_ORDER =
+  "@layer reset, tokens, prose, layout, primitives, feeds, feeds.sections, feeds.states;"
+
+describe("CSS discipline", () => {
+  it("reads neutrals through --neutral-* aliases, never --olive-* or --gray-*", async () => {
+    const offenders: string[] = []
+    for await (const file of new Glob("src/**/*.{css,astro,ts}").scan(".")) {
+      if (file === "src/styles/color.css" || file.endsWith(".test.ts")) continue
+      const text = stripCssComments(stylable(file, readFileSync(file, "utf8")))
+      const hits = text.match(/var\(--(?:olive|gray)-[a-z0-9-]+\)/g)
+      if (hits) offenders.push(`${file}: ${[...new Set(hits)].join(" ")}`)
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it("avoids color-mix() outside reset.css (use Radix alpha steps)", async () => {
+    const offenders: string[] = []
+    for await (const file of new Glob("src/**/*.{css,astro,ts}").scan(".")) {
+      if (file === "src/styles/reset.css" || file.endsWith(".test.ts")) continue
+      const text = stripCssComments(stylable(file, readFileSync(file, "utf8")))
+      if (/\bcolor-mix\s*\(/.test(text)) offenders.push(file)
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it("avoids box-shadow outside reset.css and Heatmap.astro", async () => {
+    const allow = new Set([
+      "src/styles/reset.css",
+      "src/components/Heatmap.astro",
+    ])
+    const offenders: string[] = []
+    for await (const file of new Glob("src/**/*.{css,astro,ts}").scan(".")) {
+      if (allow.has(file) || file.endsWith(".test.ts")) continue
+      const text = stripCssComments(stylable(file, readFileSync(file, "utf8")))
+      if (/\bbox-shadow\s*:/.test(text)) offenders.push(file)
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it("opens every global stylesheet (except print.css) with the canonical @layer order", async () => {
+    const offenders: string[] = []
+    for await (const file of new Glob("src/styles/**/*.css").scan(".")) {
+      if (file === "src/styles/print.css") continue
+      const first = stripCssComments(readFileSync(file, "utf8")).trimStart()
+      if (!first.startsWith(LAYER_ORDER)) offenders.push(file)
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it("never combines shorthand animation with animation-timeline", async () => {
+    const offenders: string[] = []
+    for await (const file of new Glob("src/**/*.{css,astro}").scan(".")) {
+      const text = stripCssComments(stylable(file, readFileSync(file, "utf8")))
+      if (!/animation-timeline\s*:/.test(text)) continue
+      for (const block of text.match(
+        /\{[^{}]*animation-timeline\s*:[^}]*\}/g,
+      ) ?? []) {
+        if (/(?:^|[;{\s])animation\s*:/.test(block)) offenders.push(file)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+})

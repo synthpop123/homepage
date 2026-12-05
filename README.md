@@ -21,7 +21,7 @@ bun run format       # Biome, format only
 
 `bun dev` and `bun run build` first run `scripts/prebuild.ts` (analytics script and homepage cat), which works offline.
 
-Pushing to `main` deploys to Cloudflare Workers. [`CLAUDE.md`](CLAUDE.md) documents the architecture in detail.
+Pushing to `main` deploys to Cloudflare Workers. See [`CLAUDE.md`](CLAUDE.md) for deployment and build notes.
 
 ## Writing
 
