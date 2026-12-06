@@ -42,6 +42,7 @@ const PROVIDER_LABELS = new Map<string, string>([
   ["alibaba", "Alibaba"],
   ["meta", "Meta"],
   ["openrouter", "OpenRouter"],
+  ["minimax", "MiniMax"],
   // Serving gateways: the collector re-attributes their rows to model
   // vendors; these ids remain only for models the rules can't place.
   ["opencode", "OpenCode"],
@@ -71,6 +72,7 @@ const MODEL_WORDS = new Map<string, string>([
   ["gpt", "GPT"],
   ["glm", "GLM"],
   ["deepseek", "DeepSeek"],
+  ["minimax", "MiniMax"],
 ])
 
 /** Exact-id overrides: canonical names no generic rule could derive. */
@@ -133,6 +135,7 @@ const PROVIDER_ICONS = new Map<string, string>([
   ["alibaba", "alibaba"],
   ["meta", "meta"],
   ["openrouter", "openrouter"],
+  ["minimax", "minimax"],
   ["opencode", "opencode"],
   ["zed.dev", "zed"],
 ])
@@ -167,6 +170,7 @@ const MODEL_ICONS: [RegExp, string][] = [
   [/^glm/, "zai"],
   [/^muse/, "meta"],
   [/^ox-/, "openrouter"],
+  [/^minimax/, "minimax"],
   [/^big-pickle/, "opencode"],
 ]
 

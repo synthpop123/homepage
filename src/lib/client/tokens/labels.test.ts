@@ -25,6 +25,7 @@ describe("labels and icons", () => {
     expect(providerLabel("alibaba")).toBe("Alibaba")
     expect(providerLabel("meta")).toBe("Meta")
     expect(providerLabel("openrouter")).toBe("OpenRouter")
+    expect(providerLabel("minimax")).toBe("MiniMax")
     expect(clientLabel("craft-agent")).toBe("Craft Agents")
     expect(aiIcon("client", "claude")).toBe("claudecode")
     expect(aiIcon("client", "craft-agent")).toBe("craftagents")
@@ -39,6 +40,7 @@ describe("labels and icons", () => {
     expect(aiIcon("provider", "alibaba")).toBe("alibaba")
     expect(aiIcon("provider", "meta")).toBe("meta")
     expect(aiIcon("provider", "openrouter")).toBe("openrouter")
+    expect(aiIcon("provider", "minimax")).toBe("minimax")
     expect(aiIcon("model", "claude-opus-5")).toBe("claude")
     expect(aiIcon("model", "deepseek-v4-flash")).toBe("deepseek")
     expect(aiIcon("model", "qwen3.8-max")).toBe("qwen")
@@ -55,6 +57,7 @@ describe("labels and icons", () => {
     expect(aiIcon("model", "composer-2.5")).toBe("cursor")
     expect(aiIcon("model", "muse-spark-1.2")).toBe("meta")
     expect(aiIcon("model", "ox-alpha")).toBe("openrouter")
+    expect(aiIcon("model", "minimax-m4")).toBe("minimax")
     expect(aiIcon("model", "brand-new-model")).toBeNull()
     expect(aiIcon("model", "unknown")).toBeNull()
   })
@@ -70,6 +73,7 @@ describe("labels and icons", () => {
     // Brand words are spelled per word, so every variant of a line is right.
     expect(modelLabel("deepseek-v4-flash")).toBe("DeepSeek V4 Flash")
     expect(modelLabel("deepseek-v4-pro")).toBe("DeepSeek V4 Pro")
+    expect(modelLabel("minimax-m4")).toBe("MiniMax M4")
     // Generic path: split into words, Title Case, dot-join versions.
     expect(modelLabel("claude-fable-5")).toBe("Claude Fable 5")
     expect(modelLabel("claude-opus-4-5")).toBe("Claude Opus 4.5")

@@ -37,6 +37,7 @@ tokens-dashboard {
   --tk-p-craft: light-dark(#ab4aba, #b658c4); /* Plum 9 / 10 */
   --tk-p-moonshot: light-dark(#202020, #eeeeee); /* Gray 12 */
   --tk-p-zai: light-dark(#0d74ce, #0090ff); /* Blue 11 / 9 */
+  --tk-p-minimax: light-dark(#e93d82, #ee518a); /* Crimson 9 / 10 */
   --tk-p-other: var(--neutral-8);
 
   display: block;
@@ -136,6 +137,10 @@ tokens-dashboard {
 
   [data-p="openrouter"] {
     --p: var(--tk-p-openrouter);
+  }
+
+  [data-p="minimax"] {
+    --p: var(--tk-p-minimax);
   }
 
   /* Kimi is Moonshot's model line: same vendor, same hue. */
