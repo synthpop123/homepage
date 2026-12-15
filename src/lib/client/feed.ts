@@ -217,7 +217,13 @@ function evictSiblings(key: string) {
  *
  * `valid` is the feed's payload decoder and gates both deliveries (a
  * stale shape from an older deploy, a misbehaving endpoint), so nothing
- * unvalidated is ever cached or handed to a renderer. The cached
+ * unvalidated is ever cached or handed to a renderer. The renderer has the
+ * last word, though: a payload can decode and still have nothing to draw
+ * (a film wall with no films), so the cache is written only once `onData`
+ * has taken the payload. Written before, a refused one would replace the
+ * good copy behind a page that still looks fine, and fail the next visit.
+ *
+ * The cached
  * paint is fenced: if rendering the stale copy throws, the failure must
  * not abort the revalidation — the network answer is exactly what
  * recovers from a bad cache. Rejects only when there is nothing on
@@ -244,9 +250,9 @@ export async function swr<T>(
   try {
     const data = await load()
     if (!valid(data)) throw new Error("Unexpected payload shape")
+    onData(data)
     writeCache(key, data)
     evictSiblings(key)
-    onData(data)
   } catch (error) {
     if (!painted) throw error
   }
@@ -290,13 +296,15 @@ export function fetchJson<T>(url: string, timeoutMs = 10_000): Promise<T> {
  * it drew. `swr` delivers the cached copy and then the network's, and a
  * reload does both again; most of those are what is already on screen,
  * and redrawing a list would rebuild its rows and their images for
- * nothing. A delivery the renderer rejects (throws on) is not remembered.
+ * nothing. A renderer that throws may have drawn half of it, so then
+ * nothing is remembered and the next delivery is drawn, whatever it is.
  */
 export function whenChanged<T>(render: (data: T) => void): (data: T) => void {
   let drawn: string | undefined
   return (data) => {
     const signature = JSON.stringify(data)
     if (signature === drawn) return
+    drawn = undefined
     render(data)
     drawn = signature
   }

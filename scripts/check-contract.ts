@@ -7,7 +7,8 @@
  *      `contract/versions.json` (its own tests hold that file to its
  *      code), read from the sibling checkout when there is one and from
  *      the repository's main branch otherwise. A decoder cannot move
- *      ahead of the Worker: the Worker ships first.
+ *      ahead of the Worker: the Worker ships first. The same list says
+ *      which services /api has to describe (src/lib/api-services.ts).
  *   2. Shapes: the body each view serves in production passes its
  *      decoder. A captured fixture pins the shape a decoder was written
  *      against; this is the shape it will actually be handed. A view
@@ -22,6 +23,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { API } from "../src/consts"
+import { API_SERVICES } from "../src/lib/api-services"
 import * as flights from "../src/lib/client/flights"
 import * as homelab from "../src/lib/client/homelab"
 import * as memos from "../src/lib/client/memos"
@@ -67,6 +69,15 @@ const versions = (
 ) as Record<string, number>
 
 const problems: string[] = []
+const described = API_SERVICES.map(({ name }) => name)
+for (const name of Object.keys(versions)) {
+  if (!described.includes(name)) problems.push(`${name}: /api leaves it out`)
+}
+for (const name of described) {
+  if (!(name in versions)) {
+    problems.push(`${name}: /api describes it, the Worker does not serve it`)
+  }
+}
 const unasked: string[] = []
 for (const name of new Set([
   ...Object.keys(DECODERS),

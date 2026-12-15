@@ -240,6 +240,33 @@ describe("swr", () => {
     ).rejects.toThrow("offline")
   })
 
+  it("keeps the last copy a renderer took when it refuses the new one", async () => {
+    // Two visits: the first gets a payload that decodes but draws nothing,
+    // and the second finds the network down.
+    type Films = { films: string[] }
+    const isFilms = (data: unknown): boolean =>
+      Array.isArray((data as Films | null)?.films)
+    seed({ films: ["a", "b"] })
+    const visit = async (load: () => Promise<Films>) => {
+      let drawn: string[] = []
+      await swr<Films>("k", load, isFilms, ({ films }) => {
+        if (films.length === 0) throw new Error("No films")
+        drawn = films
+      })
+      return drawn
+    }
+    expect(await visit(() => Promise.resolve({ films: [] }))).toEqual([
+      "a",
+      "b",
+    ])
+    expect(await visit(() => Promise.reject(new Error("offline")))).toEqual([
+      "a",
+      "b",
+    ])
+    expect(await visit(() => Promise.resolve({ films: ["c"] }))).toEqual(["c"])
+    expect(JSON.parse(store.get("k") ?? "{}").data).toEqual({ films: ["c"] })
+  })
+
   it("sweeps the same feed's entries under other schema versions", async () => {
     // localStorage outlives deploys, so a version bump would otherwise
     // leave every previous build's payload behind for good. Other feeds
@@ -299,6 +326,18 @@ describe("whenChanged", () => {
     fail = false
     render({ n: 1 })
     expect(drawn).toEqual([1])
+  })
+
+  it("draws again over a render that stopped halfway", () => {
+    const screen: string[] = []
+    const render = whenChanged<string>((text) => {
+      screen.push(text)
+      if (text === "bad") throw new Error("halfway")
+    })
+    render("good")
+    expect(() => render("bad")).toThrow()
+    render("good") // not "already on screen": the bad one is
+    expect(screen).toEqual(["good", "bad", "good"])
   })
 })
 

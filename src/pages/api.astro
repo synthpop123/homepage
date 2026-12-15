@@ -12,81 +12,20 @@ import PageTitle from "@/components/PageTitle.astro"
 import SectionHead from "@/components/SectionHead.astro"
 import TableOfContents from "@/components/TableOfContents.astro"
 import { API } from "@/consts"
+import { API_SERVICES } from "@/lib/api-services"
 import Layout from "@/layouts/Layout.astro"
 
 const host = new URL(API).host
 
-const services = [
-  [
-    "tokens",
-    "tokens CLI on each machine, quota collectors",
-    "D1, R2 archive",
-    "On every submission",
-  ],
-  [
-    "switch",
-    "Nintendo Parental Controls, eShop",
-    "D1, R2 covers",
-    "Daily at 09:00",
-  ],
-  ["flights", "AirTrail", "Snapshot only", "Hourly"],
-  ["music", "Koito", "Snapshot only", "Every 5 min"],
-  ["movies", "Letterboxd RSS", "R2 posters", "Every 3 hours"],
-  ["memos", "Mastodon", "R2 photos", "Every 5 min"],
-  [
-    "portfolio",
-    "Wealthfolio, Ghostfolio, logo.dev",
-    "R2 logos",
-    "Hourly at :05",
-  ],
-  [
-    "now",
-    "The music, movies, tokens and portfolio snapshots",
-    "Snapshot only",
-    "Right after music",
-  ],
-] as const
-
 const reads = [
   [
     "/misc",
-    "The five snapshots /misc draws in one response: flights, movies, music, portfolio and switch. A section with nothing stored is null.",
+    "The five snapshots /misc draws in one response: flights, movies, music, portfolio and switch. A section that cannot be served within five seconds is null, and the others still arrive.",
   ],
-  [
-    "/tokens/site",
-    "Token usage for every range, the daily series by provider, client and model, devices and subscription quota.",
-  ],
-  [
-    "/switch/site",
-    "Switch play time: all-time stats, a year of daily minutes and the catalog ranked by play time.",
-  ],
-  [
-    "/flights/site",
-    "The flight map: airports, routes, airline and aircraft tallies and totals. No flight number, time or seat.",
-  ],
-  [
-    "/music/site",
-    "Listening history: all-time stats, a year of daily plays and the latest listens.",
-  ],
-  [
-    "/movies/site",
-    "The latest Letterboxd diary entries with mirrored posters.",
-  ],
-  [
-    "/memos/site",
-    "The latest public Mastodon statuses, photos mirrored as WebP.",
-  ],
-  [
-    "/portfolio/site",
-    "The portfolio as returns only: per account its value and the money put in as ratios, holdings by weight, and daily closes of each holding and of the S&P 500. No amount, quantity or trade.",
-  ],
-  [
-    "/now/site",
-    "The home page’s Now tiles: the latest listen and film, the week’s tokens and the portfolio’s three months.",
-  ],
+  ...API_SERVICES.map(({ name, serves }) => [`/${name}/site`, serves]),
   [
     "/health",
-    "Liveness, and each view’s stored day and last change: 503 when a scheduled view is overdue.",
+    "Liveness, and each view’s stored day, last change and, for Switch, last successful sync: 503 when a scheduled view is overdue.",
   ],
 ] as const
 
@@ -104,7 +43,7 @@ const writes = [
   [
     "DELETE",
     "/tokens/api/settings/submitted-data",
-    "Deletes all submitted data: D1 rows, R2 objects, quota plans and the snapshot.",
+    "Deletes all submitted data: D1 rows, R2 objects and quota plans, and recomposes the two snapshots that showed it.",
   ],
   [
     "POST",
@@ -185,6 +124,7 @@ const head = Object.fromEntries(
     <SectionHead {...head.status} />
     <prose-content>
       <api-status data-endpoint={`${API}/health`} aria-busy="true">
+        <p data-summary>Asking the Worker…</p>
         <table-scroll
           ><table>
             <thead>
@@ -196,7 +136,7 @@ const head = Object.fromEntries(
               </tr>
             </thead>
             <tbody>
-              {services.map(([name]) => (
+              {API_SERVICES.map(({ name }) => (
               <tr data-view={name}>
                 <td><code>/{name}</code></td>
                 <td data-cell="day">–</td>
@@ -225,12 +165,12 @@ const head = Object.fromEntries(
             </tr>
           </thead>
           <tbody>
-            {services.map(([name, source, storage, cadence]) => (
+            {API_SERVICES.map(({ name, source, storage, refreshed }) => (
             <tr>
               <td><code>/{name}</code></td>
               <td>{source}</td>
               <td>{storage}</td>
-              <td>{cadence}</td>
+              <td>{refreshed}</td>
             </tr>
           ))}
           </tbody>
@@ -413,43 +353,54 @@ const head = Object.fromEntries(
 </style>
 
 <script>
-  import { isRecord, relativeTime } from "@/lib/client/feed"
+  import { relativeTime } from "@/lib/client/feed"
+  import { readHealth, stateOf, summarize } from "@/lib/client/health"
 
   /**
-   * The status table, from the Worker's own /health: each view's stored
-   * day and when its bytes last changed. A 503 still carries the body
-   * (that is what says which view is overdue), so the status is read
-   * past the response's code.
+   * The status table, from the Worker's own /health. The rows drawn at
+   * build time hold the table's place; the Worker's answer decides which
+   * there are, so a view this build has never heard of gets one too. A 503
+   * still carries the report, so it is read past the response's code.
    */
   const root = document.querySelector<HTMLElement>("api-status")
   const endpoint = root?.dataset.endpoint
-  if (root && endpoint) {
-    const cell = (view: string, name: string) =>
-      root.querySelector<HTMLElement>(
-        `[data-view="${view}"] [data-cell="${name}"]`,
+  const summary = root?.querySelector("[data-summary]")
+  const body = root?.querySelector("tbody")
+  const blank = body?.querySelector<HTMLElement>("tr")?.cloneNode(true)
+  if (root && endpoint && summary && body && blank) {
+    const rowOf = (name: string) => {
+      const known = body.querySelector<HTMLElement>(
+        `[data-view="${CSS.escape(name)}"]`,
       )
-    const draw = (views: Record<string, unknown>) => {
-      for (const [name, view] of Object.entries(views)) {
-        if (!isRecord(view)) continue
-        const day = cell(name, "day")
-        const changed = cell(name, "changed")
-        const state = cell(name, "state")
-        if (!day || !changed || !state) continue
-        day.textContent = typeof view.day === "string" ? view.day : "–"
-        changed.textContent =
-          typeof view.changedAt === "string"
-            ? relativeTime(view.changedAt)
-            : "–"
-        state.textContent = view.overdue === true ? "Overdue" : "Fresh"
-        state.toggleAttribute("data-overdue", view.overdue === true)
-      }
+      if (known) return known
+      const row = blank.cloneNode(true) as HTMLElement
+      row.dataset.view = name
+      row.querySelector("code")!.textContent = `/${name}`
+      return row
     }
     fetch(endpoint, { signal: AbortSignal.timeout(10_000) })
       .then((response) => response.json())
-      .then((body: unknown) => {
-        if (isRecord(body) && isRecord(body.views)) draw(body.views)
+      .then(readHealth)
+      .catch(() => null)
+      .then((views) => {
+        summary.textContent = summarize(views)
+        if (views) {
+          body.replaceChildren(
+            ...views.map((view) => {
+              const row = rowOf(view.name)
+              const cell = (name: string) =>
+                row.querySelector<HTMLElement>(`[data-cell="${name}"]`)!
+              cell("day").textContent = view.day ?? "–"
+              cell("changed").textContent = view.changedAt
+                ? relativeTime(view.changedAt)
+                : "–"
+              cell("state").textContent = stateOf(view)
+              cell("state").toggleAttribute("data-overdue", view.overdue)
+              return row
+            }),
+          )
+        }
+        root.setAttribute("aria-busy", "false")
       })
-      .catch(() => {})
-      .finally(() => root.setAttribute("aria-busy", "false"))
   }
 </script>
