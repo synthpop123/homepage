@@ -84,13 +84,23 @@
   --page-offset-bottom: var(--space-m);
 }
 
+/* The reading line: where a heading lands when it is jumped to, and where
+   the table of contents starts counting a section as the one being read.
+   Everything that needs it takes it from here, the contents' observer
+   through the scroll padding (lib/client/reading.ts), so the two cannot
+   disagree. On a phone it clears the sticky bars; from 64rem it is the
+   page's own top offset, which also clears the contents bar there is up to
+   76rem. */
 html {
+  --reading-top: var(--page-offset-top);
+
   scrollbar-gutter: stable;
+  scroll-padding-block-start: var(--reading-top);
 
   @media (width < 64rem) {
     --bar-nav-height: calc(2rem + 2 * var(--space-2xs) + var(--hairline));
     --bar-toc-height: 0px;
-    scroll-padding-block-start: calc(
+    --reading-top: calc(
       var(--bar-nav-height) +
       var(--bar-toc-height) +
       var(--space-2xs)
@@ -99,6 +109,14 @@ html {
     &:has(page-toc) {
       --bar-toc-height: calc(1.5 * var(--step--1) + 2 * var(--space-2xs) + var(--hairline));
     }
+  }
+}
+
+/* Off that line by a heading's own leading, so its letters rather than its
+   line box sit level with the top of the sidebar. */
+main :is(h1, h2, h3, h4, h5, h6) {
+  @media (width >= 64rem) {
+    scroll-margin-block-start: -0.2em;
   }
 }
 }

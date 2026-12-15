@@ -8,10 +8,6 @@ prose-content {
     line-height: calc(var(--leading-offset) + 1em);
     color: var(--foreground);
     text-wrap: balance;
-
-    @media (width >= 64rem) {
-      scroll-margin-block-start: calc(var(--page-offset-top) - 0.2em);
-    }
   }
 
   :is(h2, h3, h4, h5, h6) {

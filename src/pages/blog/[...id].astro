@@ -136,7 +136,18 @@ const chromeLang = lang === SITE.locale ? undefined : SITE.locale
     margin-block-start: var(--space-xl);
     padding-block-start: var(--space-xl);
     border-block-start: var(--hairline) solid var(--border);
+    /* Its padding is already the room above its title, so it lands with
+       its rule just off the window's top (on a phone, under the bars). */
     scroll-margin-block-start: calc(-0.5px - 0.2 * var(--step-1));
+
+    @media (width >= 64rem) {
+      scroll-margin-block-start: calc(
+        -0.5px -
+        0.2 *
+        var(--step-1) -
+        var(--reading-top)
+      );
+    }
 
     header h1 {
       font-size: var(--step-1);
