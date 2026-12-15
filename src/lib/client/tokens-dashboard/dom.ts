@@ -38,6 +38,35 @@ export const paint = <T extends HTMLElement>(node: T, spec?: StackPaint) => {
 
 export { el }
 
+/**
+ * Make `parent` hold what `next` holds, replacing only what differs. For
+ * the cards redrawn every minute because a countdown moved: rebuilt whole,
+ * each took its tooltip, text selection and every other node with it. The
+ * nodes handed in must carry no listeners, since an equal one is dropped
+ * in favour of the one on screen.
+ */
+export function patchChildren(parent: Element, next: Node[]) {
+  const shown = [...parent.childNodes]
+  if (shown.length !== next.length) {
+    parent.replaceChildren(...next)
+    return
+  }
+  next.forEach((want, i) => {
+    const have = shown[i]!
+    if (have.isEqualNode(want)) return
+    // The same element with other children: go in. Anything else: swap.
+    if (
+      have instanceof Element &&
+      want instanceof Element &&
+      have.cloneNode(false).isEqualNode(want.cloneNode(false))
+    ) {
+      patchChildren(have, [...want.childNodes])
+    } else {
+      have.replaceWith(want)
+    }
+  })
+}
+
 /** Query helper bound to one <tokens-dashboard> root. */
 export function scopedQuery(root: HTMLElement) {
   return <T extends HTMLElement = HTMLElement>(selector: string) =>

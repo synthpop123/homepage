@@ -20,7 +20,7 @@ import {
   type SiteDevice,
 } from "../tokens"
 import { splitFigure } from "../readout"
-import { el, type Icons, type Query } from "./dom"
+import { el, type Icons, patchChildren, type Query } from "./dom"
 
 /** The active-time cell's tooltip: what the figure alone leaves out. */
 const stretchNote = (device: SiteDevice) =>
@@ -56,8 +56,9 @@ export function renderDevices(q: Query, site: Site, icons: Icons) {
   }
   const total = site.devices.reduce((sum, device) => sum + device.tokens, 0)
 
-  list.replaceChildren(
-    ...site.devices.map((device) => {
+  patchChildren(
+    list,
+    site.devices.map((device) => {
       const online = isOnline(device.lastSeen, site.deviceOnlineWithinMs)
       const card = el("li", "tk-device")
       if (online) card.dataset.online = ""

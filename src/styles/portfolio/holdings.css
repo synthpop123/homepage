@@ -474,7 +474,7 @@ portfolio-feed {
       gap: var(--space-2xs);
     }
 
-    .holding-cost {
+    :is(.holding-cost, [data-skeleton] .holding-cost) {
       display: none;
     }
 

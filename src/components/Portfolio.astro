@@ -19,13 +19,15 @@ import "@/styles/portfolio/chart.css"
 import "@/styles/portfolio/allocation.css"
 import "@/styles/portfolio/holdings.css"
 import { MISC } from "@/consts"
-import { SKELETON_ROWS } from "@/lib/utils"
 
 type Props = {
   endpoint?: string
 }
 
 const { endpoint = MISC.endpoint } = Astro.props
+/** Room for about as many positions as a portfolio here holds, cash
+ *  included. Not the count: being a row or two out costs a row or two. */
+const HOLDING_ROWS = 10
 const stats = ["Return", "Last session", "vs S&P 500", "Max drawdown"]
 ---
 
@@ -120,7 +122,7 @@ const stats = ["Return", "Last session", "vs S&P 500", "Max drawdown"]
       <span class="holding-change">Return</span>
     </div>
     <ol class="portfolio-list">
-      {Array.from({ length: SKELETON_ROWS }).map(() => (
+      {Array.from({ length: HOLDING_ROWS }).map(() => (
         <li class="holding" data-skeleton aria-hidden="true">
           <div class="holding-row">
             <span class="holding-logo" />

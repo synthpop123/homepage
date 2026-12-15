@@ -31,7 +31,7 @@ import {
   type QuotaWindow,
   type Site,
 } from "../tokens"
-import { el, type Icons, type Query } from "./dom"
+import { el, type Icons, patchChildren, type Query } from "./dom"
 
 /**
  * Past this, the bar stops being a neutral measurement and becomes a
@@ -590,7 +590,8 @@ export function renderQuota(q: Query, site: Site, icons: Icons) {
   if (absent) return
 
   const now = Date.now()
-  list.replaceChildren(
-    ...site.quota.map((plan) => renderPlan(plan, icons, now)),
+  patchChildren(
+    list,
+    site.quota.map((plan) => renderPlan(plan, icons, now)),
   )
 }

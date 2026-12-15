@@ -3,15 +3,17 @@
  * markup, styles and skeletons, this module owns everything that runs
  * in the browser. One mount per <tokens-dashboard> root: load the
  * /tokens/site payload stale-while-revalidate (a locally cached copy from
- * any earlier visit paints instantly, the revalidated answer follows
- * and re-renders only if `generatedAt` moved — every renderer is
- * replaceChildren-idempotent, so a refresh is just rendering again),
- * then repaint whichever dynamic sections a change to the range /
+ * any earlier visit paints instantly, the revalidated answer follows).
+ * The payload is one document but not one fact: a collector reports a
+ * quota every few minutes, a device checks in every half hour, and the
+ * usage under both, which is nearly all of the page, mostly has not moved.
+ * So it is drawn in those three parts, each only when its own slice
+ * changed. Then repaint whichever dynamic sections a change to the range /
  * metric / stacking controls can actually affect. The controls
  * themselves persist for the session.
  */
 
-import { keepFresh } from "../feed"
+import { keepFresh, whenChanged } from "../feed"
 import {
   loadSite,
   DEFAULT_RANGE,
@@ -82,8 +84,8 @@ export function mountTokensDashboard(root: HTMLElement) {
 
   let site: Site | null = null
   /** The control state the sections on screen were rendered from; null
-   *  until a render completes, which is what makes a fresh payload (or a
-   *  recovery after a throw) repaint everything. */
+   *  until a render completes, which is what makes fresh usage (or a
+   *  recovery after a throw) repaint all of them. */
   let shown: Controls | null = null
 
   const readState = (): Controls => {
@@ -135,6 +137,27 @@ export function mountTokensDashboard(root: HTMLElement) {
     }
   })
 
+  // Each takes the slice it is redrawn for and reads the payload it came
+  // in, which `renderAll` has already made the current one.
+  const drawQuota = whenChanged((_: Pick<Site, "quota">) => {
+    if (site) renderQuota(q, site, icons)
+  })
+  const drawUsage = whenChanged(
+    (_: Pick<Site, "today" | "daily" | "ranges">) => {
+      if (!site) return
+      // New numbers behind unchanged controls: every section is stale.
+      shown = null
+      activity.render(site)
+      renderFacts(q, site)
+      renderDynamic()
+    },
+  )
+  const drawDevices = whenChanged(
+    (_: Pick<Site, "devices" | "deviceOnlineWithinMs">) => {
+      if (site) renderDevices(q, site, icons)
+    },
+  )
+
   const renderAll = (loaded: Site) => {
     // renderDynamic reads the module state, so commit before rendering —
     // but roll back if any renderer throws. A half-render must not count
@@ -143,18 +166,17 @@ export function mountTokensDashboard(root: HTMLElement) {
     // block the recovery render.
     const previous = site
     site = loaded
-    // New numbers behind unchanged controls: every section is stale.
-    shown = null
     // A reload can land here with the fallback up, after a failed first
     // load; the sections draw into a visible body, which they measure.
     body.hidden = false
     if (fallback) fallback.hidden = true
     try {
-      renderQuota(q, loaded, icons)
-      activity.render(loaded)
-      renderFacts(q, loaded)
-      renderDevices(q, loaded, icons)
-      renderDynamic()
+      const { quota, today, daily, ranges, devices, deviceOnlineWithinMs } =
+        loaded
+      drawQuota({ quota })
+      drawUsage({ today, daily, ranges })
+      drawDevices({ devices, deviceOnlineWithinMs })
+      activity.sync(loaded)
     } catch (error) {
       site = previous
       throw error

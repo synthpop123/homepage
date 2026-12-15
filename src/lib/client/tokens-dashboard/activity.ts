@@ -2,7 +2,8 @@
  * Activity section: a 12-month heatmap that doubles as a day picker and
  * the panel for the day it picks (today until the visitor clicks
  * another). Neither reads the range/metric controls, so the section
- * renders once per payload.
+ * renders once per change in the usage; only the sync age in its head
+ * follows every payload.
  */
 
 import { relativeTime } from "../feed"
@@ -157,13 +158,18 @@ export function createActivity(q: Query, icons: Icons) {
     if (picked !== null && picked > loaded.today) {
       picked = null
     }
-    renderSync(loaded)
     renderHeatmap(loaded)
     panel.render(loaded, day())
   }
 
   return {
     render,
+    /** Take a payload whose usage is what is already drawn: only who
+     *  reported last can differ. */
+    sync: (loaded: Site) => {
+      site = loaded
+      renderSync(loaded)
+    },
     /** The sync age is relative to now, and the day panel's "Today"
      *  to the reader's day, so both repaint on the minute. */
     tick: () => {

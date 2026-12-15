@@ -121,34 +121,23 @@ const factCards = [
 const skeletonRows = (count: number) =>
   Array.from({ length: count }, (_, i) => i)
 
-/**
- * Skeleton geometry is a bet on the payload, and the bet is placed
- * where the first paint would otherwise jump: every subscription so
- * far reports a session and a weekly window, each with a reset line
- * under it, and the models list opens at TOP_ROWS. The quota card is
- * the one above the fold, so guessing it a window short pushed the
- * whole page down by a card's height once the data arrived. The split
- * lists get fewer rows than TOP_ROWS: side by side they cost one
- * column of height, stacked on a phone they cost two. The first plan
- * also reserves a manual-resets block — the Codex card has carried one
- * for as long as the section has existed, and the grid's height is the
- * taller card's, so leaving it out is what left the row short. It
- * holds three tiles, the count the account banks: two left the card a
- * row short wherever the third wraps. The second plan (Claude) reserves
- * what its card carries instead: the weekly window's split line and the
- * cloud session credits row. The third (OpenCode Go) takes a whole row
- * with its session, weekly and monthly windows side by side.
- */
 const DEVICE_ICONS: Record<DeviceKind, SvgComponent> = {
   laptop: LaptopIcon,
   desktop: MonitorIcon,
   server: ServerIcon,
 }
 
-/** Rows per plan, in payload order: Codex, Claude (its credits row
- *  counted as one), OpenCode. The plan count is this list's length. */
-const QUOTA_WINDOWS = [2, 3, 3]
-const QUOTA_CREDITS = 3
+/**
+ * Skeletons reserve room; they do not predict the payload. Every card and
+ * every row of a kind is the same, in round counts, so nothing here has to
+ * follow a vendor adding a window or a subscription changing. Where a
+ * count is off the page moves by a row, and a reader who came for a
+ * section below it stays there (holdAnchor, lib/client/reading.ts).
+ * The split lists get fewer rows than TOP_ROWS: side by side they cost
+ * one column of height, stacked on a phone they cost two.
+ */
+const QUOTA_PLANS = 3
+const QUOTA_ROWS = 3
 const SPLIT_ROWS = 6
 const LEGEND_CHIPS = 4
 ---
@@ -170,43 +159,24 @@ const LEGEND_CHIPS = 4
     <section class="tk-quota-section">
       <h2 id="quota">Quota</h2>
       <ol class="tk-plans">
-        {QUOTA_WINDOWS.map((windows, plan) => (
+        {skeletonRows(QUOTA_PLANS).map(() => (
           <li class="tk-plan" data-skeleton aria-hidden="true">
             <div class="plan-head">
               <span class="ico sk-ico" />
               <span class="sk-line" style="inline-size: 4em" />
-              <span class="plan-age"><span class="sk-line sk-sub" style="inline-size: 3em" /></span>
             </div>
             <ol class="tk-windows">
-              {skeletonRows(windows).map((row) => (
+              {skeletonRows(QUOTA_ROWS).map(() => (
                 <li class="tk-window">
                   <div class="win-head">
                     <span class="win-label"><span class="sk-line" style="inline-size: 4em" /></span>
                     <span class="win-used"><span class="sk-line sk-num" /></span>
                   </div>
                   <div class="tk-meter" data-skeleton></div>
-                  <p class="win-foot"><span class="sk-line sk-sub" style="inline-size: 7em" /></p>
-                  {plan === 1 && row === 1 && (
-                    <ul class="win-split">
-                      <li><span class="sk-line sk-sub" style="inline-size: 6em" /></li>
-                    </ul>
-                  )}
+                  <p class="win-foot"><span class="sk-line sk-sub" /></p>
                 </li>
               ))}
             </ol>
-            {plan === 0 && (
-              <div class="plan-credits">
-                <div class="win-head">
-                  <span class="win-label"><span class="sk-line" style="inline-size: 6em" /></span>
-                  <span class="win-used"><span class="sk-line sk-num" /></span>
-                </div>
-                <ol class="credits-list">
-                  {skeletonRows(QUOTA_CREDITS).map(() => (
-                    <li class="credit"><span class="sk-line sk-sub" style="inline-size: 5em" /></li>
-                  ))}
-                </ol>
-              </div>
-            )}
           </li>
         ))}
       </ol>
