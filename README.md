@@ -16,12 +16,14 @@ bun dev              # http://localhost:4321
 bun run build        # astro check + build to dist/
 bun test             # unit tests
 bun run check:links  # internal-link check over dist/
+bun run check:contract  # decoders against the live API
+bun run lint         # Biome, TypeScript only
 bun run format       # Biome, format only
 ```
 
 `bun dev` and `bun run build` first run `scripts/prebuild.ts` (analytics script and homepage cat), which works offline.
 
-Pushing to `main` deploys to Cloudflare Workers. See [`CLAUDE.md`](CLAUDE.md) for deployment and build notes.
+Pushing to `main` deploys to Cloudflare Workers. See [`CLAUDE.md`](CLAUDE.md) for the checks to run first and the constraints the code doesn't show.
 
 ## Writing
 

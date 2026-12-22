@@ -1,24 +1,35 @@
 # CLAUDE.md
 
-Personal homepage/blog (`lkwplus.com`): Astro 7, **no UI framework and no CSS framework** — native CSS with autonomous custom elements, Radix Colors, and Utopia fluid spacing. Package manager: **bun**; Node >= 22.23.4 (`.node-version` = 24; `astro` CLI runs on Node).
+Personal homepage and blog, lkwplus.com. It uses no UI or CSS framework on purpose: native CSS and custom elements cover what the site needs, so don't add one. The package manager is bun, but the `astro` CLI runs on Node.
 
-## Commands
+## Checks
+
+Pushing to `main` deploys. Workers Builds runs only `bun run build`, and CI runs beside it rather than in front of it, so a failing test, lint or link check still ships. Run what CI runs before pushing:
 
 ```bash
-bun dev              # prebuild + dev server at http://localhost:4321
-bun run build        # prebuild + astro check + astro build --force
-bun test             # unit & invariant tests (src/lib/**/*.test.ts)
-bun run check:links  # internal-link, fragment & CSS url() check over dist/
-bun run format       # Biome format (format:check to verify; bun run lint for TS)
+bun run format:check && bun run lint && bun test && bun run build && bun run check:links
+bun run check:contract   # when a /site decoder, its fixture or api-services.ts changed
 ```
 
-## Deploy & external constraints
+- `bun dev` serves neither `_headers`, `_redirects` nor the CSP. For a change to any of them, build and use the `worker` config in `.claude/launch.json`, watching the console.
+- Check a change to the Markdown pipeline or prose styles on `/fixtures`, in light and dark, wide and on a phone.
 
-- **Git-driven deploy**: static Cloudflare Worker (`wrangler.jsonc`); pushing to `main` deploys via Workers Builds (`trailingSlash: "never"`). `_headers`, `_redirects`, and CSP do not run under `bun dev` — test with `bun run build` + `wrangler dev` (`.claude/launch.json` `worker` config).
-- **CSP**: add any new browser fetch host to `CONNECT` in `astro.config.ts` or it is blocked in production.
-- **Cross-repo contracts**: `/site` decoders lockstep with `../cf-workers-api` (`bun run check:contract`); **ship the Worker first** on any `SITE_VERSION` bump, then refresh fixtures from the live endpoint. Describe every Worker service in `src/lib/api-services.ts` (the contract check fails without it) and keep the write routes in `src/pages/api.astro` in sync.
-- **Pinned deps — do not upgrade blindly**: `@biomejs/biome` exact-pinned at `2.5.14` (2.5.15 alters `.astro` inline whitespace); `typescript@^6` (`@astrojs/check` needs TS 6); `@expressive-code/plugin-*` stay on `0.42` with `satteri-expressive-code`; `Mermaid.astro` pins `layout: "dagre"`; `satori` stays on `0.33`.
-- **Subset fonts**: Inter, Geist Mono, STIX Two Math, and OG Noto Sans SC are subset; new weights or glyphs require `bun scripts/subset-fonts.ts` or `bun scripts/subset-og-fonts.ts`.
-- **Personalization**: edit `src/consts.ts` before touching components. Published content flows through `getSeries()` (`src/lib/content.ts`).
-- **Reading line**: `--reading-top` (`src/styles/layout.css`) is the only place that decides where a jumped-to heading lands; the ToC observer and `holdAnchor` (`src/lib/client/reading.ts`) read it back. Never offset headings with their own `scroll-margin` for the bars.
-- **Skeletons reserve room, they do not predict the payload**: uniform cards and round row counts only.
+## What the code doesn't show
+
+- **New fetch hosts**: a host the browser fetches from goes in `CONNECT` in `astro.config.ts`. Without it the request works under `bun dev` and is blocked in production.
+- **`/site` contract**: the decoders accept exactly one schema version of `../cf-workers-api`. On a `SITE_VERSION` bump, push the Worker first and wait for its deploy, then update the decoder and refresh its `*.site-fixture.json` from the live endpoint. `check:contract` reads versions from the sibling checkout when there is one, so it can pass on a Worker change that isn't live yet.
+- **`/api` page**: the contract check covers the list of services, not the write routes, so update those in `src/pages/api.astro` by hand when the Worker's change.
+- **Published content**: read posts through `getSeries()` (`src/lib/content.ts`). It leaves out subposts of a draft parent, which a direct `getCollection()` would publish.
+- **Subset fonts**: a glyph or weight that was cut fails silently (a fallback face, a clamped weight, a character missing from an OG card). After adding one, run `bun scripts/subset-fonts.ts`, or `bun scripts/subset-og-fonts.ts` for a post title with a character outside GB2312.
+- **Reading line**: `--reading-top` (`src/styles/layout.css`) decides where a jumped-to heading lands, and the ToC observer and `holdAnchor` read it back. Clearing the bars with a heading's own `scroll-margin` would make them disagree.
+- **Skeletons**: reserve room with uniform cards and round row counts. Ones that mirrored the payload drifted from it and ended up hundreds of pixels off.
+
+## Held dependencies
+
+Each is held for a reason a version range can't say. Move one only when its reason is gone.
+
+- `@biomejs/biome` 2.5.14 exactly: 2.5.15 re-breaks inline elements in `.astro` files, which changes rendered whitespace. Compare the built HTML before moving it.
+- `typescript` 6: `@astrojs/check` doesn't support 7.
+- `@expressive-code/plugin-*` 0.42: the core `satteri-expressive-code` depends on; a newer plugin would bring a second core.
+- `satori` 0.33: later releases changed how text renders. Compare the OG cards before and after.
+- Mermaid's `layout: "dagre"`: the default, ELK, is a 1.4 MB chunk that also redraws every diagram.

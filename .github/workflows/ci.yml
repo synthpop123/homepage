@@ -1,8 +1,8 @@
 name: CI
 
-# Files that never reach the build. The repo is private on a free plan,
-# so there are no required checks a skipped run could leave pending; if
-# branch protection ever requires these jobs, drop this list first.
+# Files that never reach the build. No branch rule requires these jobs,
+# so a skipped run leaves nothing pending; if one ever does, drop this
+# list first.
 on:
   push:
     branches: [main]
