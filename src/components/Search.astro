@@ -1,0 +1,163 @@
+---
+/** Search across the site, from anywhere on it: ⌘K, `/`, or a
+ *  `[data-search]` button. The list is drawn by lib/client/search. */
+---
+
+<dialog aria-label="Search" data-search-dialog closedby="any">
+  <div>
+    <input
+      type="text"
+      role="combobox"
+      placeholder="Posts, headings, pages, tags"
+      aria-label="Search the site"
+      aria-expanded="true"
+      aria-controls="search-list"
+      aria-autocomplete="list"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="go"
+      autofocus
+    >
+    <kbd>esc</kbd>
+  </div>
+  <search-list
+    id="search-list"
+    role="listbox"
+    aria-label="Results"
+  ></search-list>
+  <p data-quiet role="status" hidden></p>
+</dialog>
+
+<script>
+  import { mountSearch } from "@/lib/client/search"
+
+  document
+    .querySelectorAll<HTMLDialogElement>("[data-search-dialog]")
+    .forEach(mountSearch)
+</script>
+
+<style is:global>
+  [data-search-dialog] {
+    inline-size: min(36rem, 100% - 2 * var(--space-s));
+    max-block-size: min(32rem, 100dvh - 24svh);
+    margin: 12svh auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: var(--hairline) solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background-color: var(--background);
+    color: var(--foreground);
+
+    &[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &::backdrop {
+      background-color: light-dark(var(--white-a10), var(--black-a8));
+    }
+
+    > div {
+      display: flex;
+      align-items: center;
+      gap: var(--space-s);
+      padding-inline: var(--space-s);
+      border-block-end: var(--hairline) solid var(--border);
+    }
+
+    input {
+      flex: 1;
+      min-inline-size: 0;
+      block-size: 3.25rem;
+
+      &:focus-visible {
+        outline: none;
+      }
+
+      &::placeholder {
+        color: var(--muted-foreground);
+      }
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: var(--step--2);
+      letter-spacing: 0;
+      color: var(--muted-foreground);
+    }
+
+    search-list {
+      display: block;
+      padding: var(--space-3xs);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+
+      &:empty {
+        display: none;
+      }
+
+      a {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-s);
+        padding: var(--space-2xs) calc(var(--space-s) - var(--space-3xs));
+        border-radius: var(--radius-sm);
+        color: var(--foreground);
+        text-decoration-line: none;
+
+        /* A cell for each kind: a post filled, what is inside one tinted,
+           and the rest of the site grey. */
+        &::before {
+          content: "";
+          flex: none;
+          align-self: center;
+          inline-size: 7px;
+          block-size: 7px;
+          border-radius: var(--radius-xs);
+          background-color: var(--neutral-7);
+        }
+
+        &[data-kind="post"]::before {
+          background-color: var(--accent-fill);
+        }
+
+        &[data-kind="heading"]::before {
+          background-color: var(--heat-1);
+        }
+
+        &[aria-selected="true"] {
+          background-color: var(--muted);
+        }
+      }
+
+      small {
+        flex: none;
+        max-inline-size: 40%;
+        margin-inline-start: auto;
+        overflow: hidden;
+        font-size: var(--step--2);
+        color: var(--muted-foreground);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      mark {
+        background-color: transparent;
+        color: var(--accent);
+      }
+    }
+
+    .search-title {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    > p {
+      padding: var(--space-s);
+      color: var(--muted-foreground);
+    }
+  }
+</style>

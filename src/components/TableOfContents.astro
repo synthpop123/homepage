@@ -11,15 +11,17 @@ type Section = {
 }
 type Props = { title: string; sections: Section[] }
 
+/** The cells the page's length is told in. */
+const CELLS = 16
+
 const { title, sections } = Astro.props
 ---
 
 <nav aria-label="Table of contents">
   <toc-progress aria-hidden="true">
-    <svg viewBox="0 0 40 40">
-      <circle cx="20" cy="20" r="18" />
-      <circle cx="20" cy="20" r="18" transform="rotate(-90 20 20)" />
-    </svg>
+    <toc-cells style={`--cells: ${CELLS}`}>
+      {Array.from({ length: CELLS }, (_, i) => <i style={`--i: ${i}`} />)}
+    </toc-cells>
     <span>0%</span>
   </toc-progress>
   <toc-bar data-bar>
@@ -70,7 +72,8 @@ const { title, sections } = Astro.props
 </nav>
 
 <style>
-  /* How far down the page the reader is, 0 to 1, drawn by both rings.
+  /* How far down the page the reader is, 0 to 1: a row of cells that
+     light one after another, and on the bar a ring.
      Registered so it can be animated: where the browser has scroll-driven
      animations the page's own scroll drives it, off the main thread, and
      the script below only writes the percentage; elsewhere the script
@@ -116,48 +119,48 @@ const { title, sections } = Astro.props
   }
 
   toc-progress {
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
     flex-shrink: 0;
-    inline-size: 2.625rem;
-    block-size: 2.625rem;
-    margin-block-end: var(--space-s);
-
-    > * {
-      grid-area: 1 / 1;
-    }
-
-    svg {
-      inline-size: 100%;
-      block-size: 100%;
-    }
-
-    circle {
-      fill: none;
-      stroke: var(--border);
-      stroke-width: 2;
-
-      &:last-child {
-        --circumference: calc(2 * pi * 18px);
-
-        stroke: var(--accent-fill);
-        stroke-linecap: round;
-        stroke-dasharray: var(--circumference);
-        stroke-dashoffset: calc(
-          var(--circumference) *
-          (1 - var(--progress, 0))
-        );
-      }
-    }
+    gap: var(--space-xs);
+    /* The row is as tall as a title's first line, so it sits level with it. */
+    block-size: calc(var(--leading-offset) + var(--step-1));
+    margin-block-end: var(--space-2xs);
 
     span {
+      font-family: var(--font-mono);
+      font-feature-settings: normal;
       font-size: var(--step--2);
+      letter-spacing: 0;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
       color: var(--muted-foreground);
     }
 
     @media (width < 76rem) {
       display: none;
+    }
+  }
+
+  toc-cells {
+    display: flex;
+    gap: 2px;
+
+    i {
+      inline-size: 7px;
+      block-size: 7px;
+      overflow: hidden;
+      border-radius: var(--radius-xs);
+      background-color: var(--heat-0);
+    }
+
+    /* Its share of the page, read: from none to all of the cell. */
+    i::after {
+      content: "";
+      display: block;
+      block-size: 100%;
+      background-color: var(--accent-fill);
+      opacity: clamp(0, var(--progress, 0) * var(--cells) - var(--i), 1);
     }
   }
 
@@ -387,9 +390,9 @@ const { title, sections } = Astro.props
     const nav = document.querySelector<HTMLElement>("page-toc nav")
     if (!nav) return
 
-    const percent = nav.querySelector("toc-progress span")
-    // With a scroll timeline the rings follow the scroll in CSS; the
-    // percentage is text, so it stays here either way.
+    const percent = nav.querySelector("toc-progress > span")
+    // With a scroll timeline the cells and the ring follow the scroll in
+    // CSS; the percentage is text, so it stays here either way.
     const driven = CSS.supports("animation-timeline: scroll()")
     const progress = () => {
       const max = document.documentElement.scrollHeight - innerHeight

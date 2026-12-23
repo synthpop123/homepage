@@ -17,6 +17,7 @@ import "@/styles/print.css"
 
 import Footer from "@/components/Footer.astro"
 import MetaHead from "@/components/MetaHead.astro"
+import Search from "@/components/Search.astro"
 import Sidebar from "@/components/Sidebar.astro"
 import { SITE } from "@/consts"
 
@@ -57,6 +58,7 @@ const chromeLang = lang === SITE.locale ? undefined : SITE.locale
         <page-footer lang={chromeLang}><Footer strip={strip} /></page-footer>
       </page-content>
     </page-grid>
+    <Search />
   </body>
 </html>
 

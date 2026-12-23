@@ -5,6 +5,7 @@ import TableOfContents from "@/components/TableOfContents.astro"
 import { API } from "@/consts"
 import Layout from "@/layouts/Layout.astro"
 import { countEntryWords, getSeries, getTags } from "@/lib/content"
+import { contents, SECTIONS } from "@/lib/sections"
 import { SITE_ORIGIN } from "@/lib/site-links"
 import { formatCompact } from "@/lib/utils"
 import { calendarDay, dayInstant } from "@/lib/client/feed"
@@ -43,22 +44,6 @@ const stats = [
   { label: "Tags", value: String(tags.size) },
   { label: "Since", value: String(sinceYear) },
 ]
-
-const sections = [
-  { id: "who-am-i", label: "Who am I" },
-  { id: "blog", label: "Blog in numbers" },
-  { id: "site", label: "About this site" },
-]
-const toc = [
-  {
-    label: "About",
-    headings: sections.map(({ id, label }) => ({
-      depth: 2,
-      slug: id,
-      text: label,
-    })),
-  },
-]
 ---
 
 <Layout>
@@ -67,7 +52,11 @@ const toc = [
     title="About"
     description="Who I am, what I've been building, and how this site is put together."
   />
-  <TableOfContents slot="toc" title="About" sections={toc} />
+  <TableOfContents
+    slot="toc"
+    title="About"
+    sections={contents("About", SECTIONS.about)}
+  />
   <header>
     <h1>About</h1>
     <ul>

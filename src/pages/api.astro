@@ -14,6 +14,7 @@ import TableOfContents from "@/components/TableOfContents.astro"
 import { API } from "@/consts"
 import { API_SERVICES } from "@/lib/api-services"
 import Layout from "@/layouts/Layout.astro"
+import { byId, contents, SECTIONS } from "@/lib/sections"
 
 const host = new URL(API).host
 
@@ -71,27 +72,7 @@ const lanes = [
   },
 ]
 
-const sections = [
-  { id: "status", label: "Status" },
-  { id: "services", label: "Services" },
-  { id: "read-api", label: "Read API" },
-  { id: "write-api", label: "Write API" },
-  { id: "architecture", label: "Architecture" },
-  { id: "operations", label: "Operations" },
-]
-const toc = [
-  {
-    label: "API",
-    headings: sections.map(({ id, label }) => ({
-      depth: 2,
-      slug: id,
-      text: label,
-    })),
-  },
-]
-const head = Object.fromEntries(
-  sections.map((section) => [section.id, section]),
-)
+const head = byId(SECTIONS.api)
 ---
 
 <Layout>
@@ -101,7 +82,11 @@ const head = Object.fromEntries(
     description="The Cloudflare Worker behind the live sections of lkwplus.com: its views, their freshness, and how it is built."
   />
   <link rel="preconnect" href={API} crossorigin slot="head">
-  <TableOfContents slot="toc" title="API" sections={toc} />
+  <TableOfContents
+    slot="toc"
+    title="API"
+    sections={contents("API", SECTIONS.api)}
+  />
   <PageTitle>
     API
     <a

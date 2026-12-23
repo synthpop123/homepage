@@ -22,6 +22,8 @@ bun run check:contract   # when a /site decoder, its fixture or api-services.ts 
 - **Published content**: read posts through `getSeries()` (`src/lib/content.ts`). It leaves out subposts of a draft parent, which a direct `getCollection()` would publish.
 - **Subset fonts**: a glyph or weight that was cut fails silently (a fallback face, a clamped weight, a character missing from an OG card). After adding one, run `bun scripts/subset-fonts.ts`, or `bun scripts/subset-og-fonts.ts` for a post title with a character outside GB2312.
 - **Reading line**: `--reading-top` (`src/styles/layout.css`) decides where a jumped-to heading lands, and the ToC observer and `holdAnchor` read it back. Clearing the bars with a heading's own `scroll-margin` would make them disagree.
+- **Cells**: the site's one ornament is the logo's rounded square at 7px (`post-strip`, the heatmaps, the ToC's progress, the mark on the nav's rail). A new mark should be one of these rather than another shape.
+- **Page sections**: `SECTIONS` in `src/lib/sections.ts` feeds a page's headings or contents and the search index together.
 - **Skeletons**: reserve room with uniform cards and round row counts. Ones that mirrored the payload drifted from it and ended up hundreds of pixels off.
 
 ## Held dependencies

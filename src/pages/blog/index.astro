@@ -29,6 +29,7 @@ const years = Map.groupBy(entries, ({ post }) =>
   />
   <PageTitle>
     Blog
+    <button slot="aside" type="button" data-search>Search</button>
     <a slot="aside" href="/tags">Tags</a>
   </PageTitle>
   {[...years].map(([year, posts]) => (
@@ -65,6 +66,19 @@ const years = Map.groupBy(entries, ({ post }) =>
 </Layout>
 
 <style>
+  /* A phone's way into the search: its nav row has no room for the
+     sidebar's button. */
+  button {
+    margin-inline-start: auto;
+    font-size: var(--step--1);
+    color: var(--muted-foreground);
+    cursor: pointer;
+
+    @media (width >= 28rem) {
+      display: none;
+    }
+  }
+
   /* The year runs down the left margin beside its posts, and stays in
      view while they scroll past. */
   section {

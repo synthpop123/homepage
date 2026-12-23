@@ -5,6 +5,7 @@ import TableOfContents from "@/components/TableOfContents.astro"
 import Tokens from "@/components/Tokens.astro"
 import { API, TOKENS } from "@/consts"
 import Layout from "@/layouts/Layout.astro"
+import { contents, SECTIONS } from "@/lib/sections"
 
 // The dashboard's one request is issued from a module script, which
 // runs only after the HTML has parsed and the script has downloaded.
@@ -13,27 +14,6 @@ import Layout from "@/layouts/Layout.astro"
 // mode/credentials, which is what a bare `crossorigin` matches), so the
 // script picks up the in-flight response rather than opening a second.
 // The preconnect is kept for the case where the preload is not honoured.
-const sections = [
-  // Hidden by the renderer when no collector has reported a quota
-  // snapshot, which takes this entry with it (tokens-dashboard/quota.ts).
-  { id: "quota", label: "Quota" },
-  { id: "activity", label: "Activity" },
-  { id: "overview", label: "Overview" },
-  { id: "trend", label: "Trend" },
-  { id: "breakdown", label: "Breakdown" },
-  { id: "patterns", label: "Patterns" },
-  { id: "devices", label: "Devices" },
-]
-const toc = [
-  {
-    label: "Tokens",
-    headings: sections.map(({ id, label }) => ({
-      depth: 2,
-      slug: id,
-      text: label,
-    })),
-  },
-]
 ---
 
 <Layout>
@@ -44,7 +24,11 @@ const toc = [
   />
   <link rel="preconnect" href={API} crossorigin slot="head">
   <link rel="preload" as="fetch" href={TOKENS.endpoint} crossorigin slot="head">
-  <TableOfContents slot="toc" title="Tokens" sections={toc} />
+  <TableOfContents
+    slot="toc"
+    title="Tokens"
+    sections={contents("Tokens", SECTIONS.tokens)}
+  />
   <PageTitle>Tokens</PageTitle>
   <Tokens />
 </Layout>

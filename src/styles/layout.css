@@ -17,10 +17,17 @@
   display: none;
 }
 
+/* The cell at the current entry is lifted out in turn, and slides along
+   the rail from where it was on the last page. */
+::view-transition-group(nav-mark) {
+  animation-duration: var(--duration);
+  animation-timing-function: var(--ease);
+}
+
 /* Switching themes (ThemeToggle.astro) fades the whole page as one,
    sidebar included, over the site's one duration. */
 :root[data-theme-fade] {
-  aside[data-bar] {
+  :is(aside[data-bar], nav-mark) {
     view-transition-name: none;
   }
 
@@ -46,16 +53,8 @@
   --space-l: clamp(2rem, 1.9076rem + 0.451vw, 2.25rem);
   --space-xl: clamp(3rem, 2.8613rem + 0.6764vw, 3.375rem);
   --space-2xl: clamp(4rem, 3.8151rem + 0.9019vw, 4.5rem);
-  --space-3xl: clamp(6rem, 5.7227rem + 1.3529vw, 6.75rem);
 
-  --space-3xs-2xs: clamp(0.25rem, 0.1344rem + 0.5637vw, 0.5625rem);
-  --space-2xs-xs: clamp(0.5rem, 0.3613rem + 0.6764vw, 0.875rem);
-  --space-xs-s: clamp(0.75rem, 0.6113rem + 0.6764vw, 1.125rem);
   --space-s-m: clamp(1rem, 0.7458rem + 1.2401vw, 1.6875rem);
-  --space-m-l: clamp(1.5rem, 1.2227rem + 1.3529vw, 2.25rem);
-  --space-l-xl: clamp(2rem, 1.4915rem + 2.4803vw, 3.375rem);
-  --space-xl-2xl: clamp(3rem, 2.4453rem + 2.7057vw, 4.5rem);
-  --space-2xl-3xl: clamp(4rem, 2.9831rem + 4.9605vw, 6.75rem);
 
   --grid-max-width: 75.94rem;
   --grid-gutter: var(--space-s-m);

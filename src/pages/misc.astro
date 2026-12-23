@@ -10,8 +10,9 @@ import SectionHead from "@/components/SectionHead.astro"
 import Switch from "@/components/Switch.astro"
 import TableOfContents from "@/components/TableOfContents.astro"
 import Uses from "@/components/Uses.astro"
-import { API, KOITO, LETTERBOXD, MISC } from "@/consts"
+import { API, MISC } from "@/consts"
 import Layout from "@/layouts/Layout.astro"
+import { byId, contents, SECTIONS } from "@/lib/sections"
 import { getCollection } from "astro:content"
 
 const friends = (await getCollection("friends")).sort((a, b) =>
@@ -23,68 +24,7 @@ const friends = (await getCollection("friends")).sort((a, b) =>
 // below starts it with the CSS and JS, and the scripts pick up the
 // in-flight response (default fetch mode/credentials, which is what a bare
 // `crossorigin` matches).
-//
-// Each section names where its data comes from as one small link at the
-// far end of its heading, rather than a sentence under it.
-const sections: {
-  id: string
-  label: string
-  source?: { href: string; label: string }
-}[] = [
-  { id: "friends", label: "Friends" },
-  {
-    id: "portfolio",
-    label: "Portfolio",
-    source: {
-      href: "https://github.com/ghostfolio/ghostfolio",
-      label: "Ghostfolio",
-    },
-  },
-  {
-    id: "movies",
-    label: "Movies",
-    source: {
-      href: `https://letterboxd.com/${LETTERBOXD.username}/`,
-      label: "Letterboxd",
-    },
-  },
-  {
-    id: "music",
-    label: "Music",
-    source: { href: KOITO.instance, label: "Koito" },
-  },
-  {
-    id: "switch",
-    label: "Switch",
-    source: { href: API, label: "Nintendo" },
-  },
-  {
-    id: "flights",
-    label: "Flights",
-    source: {
-      href: "https://github.com/johanohly/AirTrail",
-      label: "AirTrail",
-    },
-  },
-  {
-    id: "uses",
-    label: "Uses",
-    source: { href: "https://uses.tech/", label: "uses.tech" },
-  },
-]
-const head = Object.fromEntries(
-  sections.map((section) => [section.id, section]),
-)
-const toc = [
-  {
-    label: "Misc",
-    headings: sections.map(({ id, label }) => ({
-      depth: 2,
-      slug: id,
-      text: label,
-    })),
-  },
-]
+const head = byId(SECTIONS.misc)
 ---
 
 <Layout>
@@ -95,7 +35,11 @@ const toc = [
   />
   <link rel="preconnect" href={API} crossorigin slot="head">
   <link rel="preload" as="fetch" href={MISC.endpoint} crossorigin slot="head">
-  <TableOfContents slot="toc" title="Misc" sections={toc} />
+  <TableOfContents
+    slot="toc"
+    title="Misc"
+    sections={contents("Misc", SECTIONS.misc)}
+  />
   <PageTitle>Misc</PageTitle>
   <section>
     <SectionHead {...head.friends} />
