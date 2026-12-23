@@ -154,18 +154,27 @@ const chromeLang = lang === SITE.locale ? undefined : SITE.locale
     }
   }
 
-  /* A 0.5px hairline closes the header so metadata and tags sit cleanly
-     apart from the body prose. */
+  /* Tags close the header, set apart from the meta row and nearer the
+     body they index. Astro leaves `:has()` arguments unscoped, so the
+     child component's element is named bare (a :global() here would
+     ship verbatim, and the browser would drop the rule). */
   header {
     margin-block-end: var(--space-m);
-    padding-block-end: var(--space-s);
-    border-block-end: var(--hairline) solid var(--border);
+
+    &:has(post-tags) {
+      margin-block-end: var(--space-xs);
+    }
 
     h1 {
       font-size: var(--step-1);
       line-height: calc(var(--leading-offset) + 1em);
       font-weight: var(--font-weight-display);
       letter-spacing: var(--tracking-display);
+      /* Balancing would break a line inside a Chinese word, so a title
+         breaks at its spaces and punctuation, and inside a run of Han
+         only where the run is wider than the line. */
+      word-break: keep-all;
+      overflow-wrap: anywhere;
     }
 
     post-meta {
