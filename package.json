@@ -57,7 +57,7 @@
     "topojson-simplify": "^3.0.3",
     "typescript": "^6.0.3",
     "world-atlas": "^2.0.2",
-    "wrangler": "^4.162.0"
+    "wrangler": "^4.177.0"
   },
   "overrides": {
     "domutils": "^4.1.0",
