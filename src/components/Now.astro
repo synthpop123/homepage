@@ -751,7 +751,9 @@ const { endpoint = NOW.endpoint } = Astro.props
 
     /* Health: a moon, the tile's one object as the record and the poster
        are theirs, lit over as much of its disc as the day's recovery. The
-       night side keeps the disc whole on either scheme. */
+       night side keeps the disc whole on either scheme. On dark the face
+       stays under the text's own brightness: a disc this large in the
+       figure's ink would be the brightest thing on the page. */
     [data-tile="health"] {
       .now-link {
         flex-direction: row;
@@ -778,11 +780,11 @@ const { endpoint = NOW.endpoint } = Astro.props
     }
 
     .moon-disc {
-      fill: light-dark(var(--neutral-12), var(--neutral-6));
+      fill: light-dark(var(--neutral-12), var(--neutral-5));
     }
 
     .moon-face {
-      fill: light-dark(var(--neutral-4), var(--neutral-12));
+      fill: light-dark(var(--neutral-4), var(--neutral-10));
     }
 
     .moon-seas {
