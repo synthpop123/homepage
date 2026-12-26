@@ -2,8 +2,8 @@
  * Data layer for the home page's Now section: types for cf-workers-api's
  * /now/site view (see src/services/now/ there), the latest listen, the
  * latest film, today's token totals with the last two weeks and the
- * week's busiest model, and the portfolio's last three months, plus the decoder Now.astro validates
- * against and every line of text and every shape the tiles draw. Pure and
+ * week's busiest model, the portfolio's last three months and the latest
+ * recovery, plus the decoder Now.astro validates against and every line of text and every shape the tiles draw. Pure and
  * browser-safe.
  */
 
@@ -11,6 +11,7 @@ import {
   dayInstant,
   daysBetween,
   fetchJson,
+  formatMinutes,
   isCalendarDay,
   isCount,
   isRecord,
@@ -61,6 +62,17 @@ type Portfolio = {
   benchmark: number[]
 }
 
+/** The latest day with a recovery score: yesterday's until the night has
+ *  been slept and scored. */
+type Health = {
+  date: string
+  /** 0 to 100. */
+  recovery: number
+  strain: number | null
+  /** Minutes asleep, naps included. */
+  sleep: number | null
+}
+
 export type Site = {
   schemaVersion: number
   today: string
@@ -68,10 +80,11 @@ export type Site = {
   film: SiteFilm | null
   tokens: TokensToday | null
   portfolio: Portfolio | null
+  health: Health | null
 }
 
 /** Lockstep with cf-workers-api's SITE_VERSION in src/services/now/index.ts. */
-export const SITE_SCHEMA_VERSION = 6
+export const SITE_SCHEMA_VERSION = 7
 
 const isTop = (value: unknown): value is TokensToday["top"] =>
   value === null ||
@@ -117,6 +130,14 @@ const isPortfolio = (value: unknown): value is Portfolio =>
   isSeries(value.invested, value.days.length, isReal) &&
   isSeries(value.benchmark, value.days.length)
 
+const isHealth = (value: unknown): value is Health =>
+  isRecord(value) &&
+  isCalendarDay(value.date) &&
+  isCount(value.recovery) &&
+  value.recovery <= 100 &&
+  (value.strain === null || isCount(value.strain)) &&
+  (value.sleep === null || isCount(value.sleep))
+
 const nullOr =
   <T>(is: (value: unknown) => value is T) =>
   (value: unknown): value is T | null =>
@@ -130,7 +151,8 @@ export function isSite(data: unknown): data is Site {
     nullOr(isListen)(data.listen) &&
     nullOr(isFilm)(data.film) &&
     nullOr(isTokens)(data.tokens) &&
-    nullOr(isPortfolio)(data.portfolio)
+    nullOr(isPortfolio)(data.portfolio) &&
+    nullOr(isHealth)(data.health)
   )
 }
 
@@ -275,5 +297,44 @@ export function portfolioView(portfolio: Portfolio): PortfolioView {
     ).map((cell) => ({ ...cell, dir: direction(cell.change) })),
     from,
     to,
+  }
+}
+
+/**
+ * The lit part of a moon, as a path in a 100 × 100 box, `lit` (0 to 1) of
+ * the disc's area: the right limb, closed by the terminator, a half
+ * ellipse as wide as the phase is far from half. It bulges left past half
+ * and right before it, which is what the sweep flag turns.
+ */
+export function moonPath(lit: number): string {
+  const width = round(50 * Math.abs(1 - 2 * lit))
+  return `M50 0A50 50 0 0 1 50 100A${width} 50 0 0 ${lit > 0.5 ? 1 : 0} 50 0Z`
+}
+
+export type HealthView = {
+  /** ["Recovery"], and the day it is of when that is not today. */
+  label: string[]
+  /** `81%`. */
+  figure: string
+  /** ["Slept 6h 47m", "Strain 15.9"], each only when WHOOP has it. */
+  foot: string[]
+  /** The moon's lit part: as much of the disc as the recovery. */
+  moon: string
+}
+
+export function healthView(
+  { date, recovery, strain, sleep }: Health,
+  today: string,
+): HealthView {
+  const label = ["Recovery"]
+  if (date < today) label.push(monthDay.format(dayInstant(date)))
+  const foot: string[] = []
+  if (sleep !== null) foot.push(`Slept ${formatMinutes(sleep)}`)
+  if (strain !== null) foot.push(`Strain ${strain.toFixed(1)}`)
+  return {
+    label,
+    figure: `${Math.round(recovery)}%`,
+    foot,
+    moon: moonPath(recovery / 100),
   }
 }

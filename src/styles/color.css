@@ -142,6 +142,7 @@
 
   /* Over a photograph, which looks the same in both schemes: Radix Black A
      and White A. */
+  --black-a2:  rgb(0 0 0 / 0.1);
   --black-a5:  rgb(0 0 0 / 0.3);
   --black-a8:  rgb(0 0 0 / 0.6);
   --black-a10: rgb(0 0 0 / 0.8);

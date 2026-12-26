@@ -14,6 +14,7 @@ import {
 } from "@/lib/client/feed"
 import { isPlaying } from "@/lib/client/music"
 import {
+  healthView,
   portfolioView,
   type Site,
   tokenBars,
@@ -73,6 +74,7 @@ const empty = (tile: HTMLElement, what: string, label?: string) => {
     ".now-sub, .now-foot, .now-model, .now-bars, .now-spark, .now-strip, .now-axis",
   ))
     extra.replaceChildren()
+  tile.querySelector(".moon-lit")?.removeAttribute("d")
 }
 
 export function renderListen(tile: HTMLElement, site: Site, now: number) {
@@ -244,4 +246,19 @@ export function renderPortfolio(tile: HTMLElement, site: Site) {
       keys,
       el("span", undefined, view.to),
     )
+}
+
+export function renderHealth(tile: HTMLElement, site: Site, today: string) {
+  const health = site.health
+  if (!health) return empty(tile, "—", "Recovery")
+  delete tile.dataset.empty
+  const view = healthView(health, today)
+  tile.querySelector("a")?.setAttribute("href", "/misc#health")
+  tile
+    .querySelector(".now-label")
+    ?.replaceChildren(...view.label.map((run) => el("span", undefined, run)))
+  const figure = tile.querySelector<HTMLElement>(".now-figure")
+  if (figure) setReadout(figure, view.figure)
+  runs(tile, view.foot)
+  tile.querySelector(".moon-lit")?.setAttribute("d", view.moon)
 }

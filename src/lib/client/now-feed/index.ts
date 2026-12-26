@@ -2,7 +2,7 @@
  * Runtime controller for the home page's Now bento — Now.astro owns the
  * markup, styles and skeletons, this module owns everything that runs in
  * the browser. One mount per <now-feed> root: load `/now/site`
- * stale-while-revalidate into the four tiles, repaint them on the minute
+ * stale-while-revalidate into the five tiles, repaint them on the minute
  * and reload when the payload may have gone stale.
  */
 
@@ -10,6 +10,7 @@ import { calendarDay, live } from "@/lib/client/feed"
 import { loadSite, type Site } from "@/lib/client/now"
 import {
   renderFilm,
+  renderHealth,
   renderListen,
   renderPortfolio,
   renderTokens,
@@ -31,6 +32,7 @@ export function mountNow(feed: HTMLElement) {
     renderFilm(tile("film"), site, today)
     renderTokens(tile("tokens"), site, today)
     renderPortfolio(tile("portfolio"), site)
+    renderHealth(tile("health"), site, today)
     feed.setAttribute("aria-busy", "false")
     // A section that stepped aside on a failed first load comes back.
     feed.closest("section")?.removeAttribute("hidden")

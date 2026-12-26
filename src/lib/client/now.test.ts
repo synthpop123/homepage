@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test"
 import {
+  healthView,
   isSite,
+  moonPath,
   portfolioView,
   SITE_SCHEMA_VERSION,
   tokenBars,
@@ -25,6 +27,7 @@ describe("isSite", () => {
         film: null,
         tokens: null,
         portfolio: null,
+        health: null,
       }),
     ).toBe(true)
   })
@@ -51,6 +54,13 @@ describe("isSite", () => {
     const top = { model: "claude-opus-5-5", share: 1.2 }
     expect(isSite({ ...fixture, tokens: { ...tokens, top } })).toBe(false)
     expect(isSite({ ...fixture, tokens: { ...tokens, top: null } })).toBe(true)
+    const { health } = fixture
+    expect(isSite({ ...fixture, health: { ...health, recovery: 101 } })).toBe(
+      false,
+    )
+    expect(isSite({ ...fixture, health: { ...health, sleep: null } })).toBe(
+      true,
+    )
     // A share too small to show is still an answer, never a dropped section.
     const tiny = { model: "gpt-5.5", share: 0 }
     expect(isSite({ ...fixture, tokens: { ...tokens, top: tiny } })).toBe(true)
@@ -159,5 +169,45 @@ describe("portfolioView", () => {
     const view = portfolioView(fixture.portfolio)
     expect(view.cells).toHaveLength(fixture.portfolio.days.length - 1)
     expect(view.figure).toMatch(/^[+−]?\d+\.\d{2}%$/)
+  })
+})
+
+describe("moonPath", () => {
+  /** Lit area over the disc's: half the disc, more or less half the
+   *  terminator's ellipse, read back from the path. */
+  const litOf = (path: string) => {
+    const [, width, sweep] = path.match(/100A([\d.]+) 50 0 0 ([01])/)!
+    return 0.5 + (sweep === "1" ? 1 : -1) * (Number(width) / 100)
+  }
+
+  it("lights as much of the disc as it is given", () => {
+    for (const lit of [0, 0.25, 0.5, 0.81, 1])
+      expect(litOf(moonPath(lit))).toBeCloseTo(lit)
+  })
+})
+
+describe("healthView", () => {
+  const health = {
+    date: "2026-12-26",
+    recovery: 81,
+    strain: 15.9,
+    sleep: 407,
+  }
+
+  it("puts the night and the strain under the score", () => {
+    const view = healthView(health, "2026-12-26")
+    expect(view.label).toEqual(["Recovery"])
+    expect(view.figure).toBe("81%")
+    expect(view.foot).toEqual(["Slept 6h 47m", "Strain 15.9"])
+    expect(view.moon).toBe(moonPath(0.81))
+  })
+
+  it("names the day when it is not today, and leaves out what is missing", () => {
+    const view = healthView(
+      { ...health, strain: null, sleep: null },
+      "2026-12-27",
+    )
+    expect(view.label).toEqual(["Recovery", "Dec 26"])
+    expect(view.foot).toEqual([])
   })
 })

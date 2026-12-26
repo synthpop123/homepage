@@ -72,11 +72,11 @@ export const API_SERVICES: readonly ApiService[] = [
   },
   {
     name: "now",
-    source: "The music, movies, tokens and portfolio snapshots",
+    source: "The music, movies, tokens, portfolio and whoop snapshots",
     storage: "Snapshot only",
     refreshed: "Right after music",
     serves:
-      "The home page’s Now tiles: the latest listen and film, the week’s tokens and the portfolio’s three months.",
+      "The home page’s Now tiles: the latest listen and film, the week’s tokens, the portfolio’s three months and the latest recovery.",
   },
   {
     name: "homelab",

@@ -11,14 +11,15 @@ type Props = {
 const { endpoint = NOW.endpoint } = Astro.props
 ---
 
-{/* A bento of four tiles from one small payload (/now/site): the listen
+{/* A bento of five tiles from one small payload (/now/site): the listen
     across the top as a record half out of its sleeve, the poster standing
     two rows tall beside it, today's tokens under the listen with the last
     two weeks as bars where the listen has its record (so the words of the
-    two line up) and the week's busiest model under the figure, and the
-    portfolio across the foot, its three months
-    as a line over day cells. On a phone it folds to two columns, the
-    poster beside the two figures and the charts reduced to a sparkline.
+    two line up) and the week's busiest model under the figure, and across the
+    foot the latest recovery as a moon, lit as far as the score, and the
+    portfolio, its three months as a line over day cells. On a phone it
+    folds to two columns, the poster beside the two figures, the charts
+    reduced to a sparkline and the moon last, on a row of its own.
     Every tile's size comes from the grid, the sleeve, the poster's aspect
     ratio and fixed chart heights, never from what loads into it, so the
     skeleton and the loaded section are the same height. */}
@@ -102,6 +103,33 @@ const { endpoint = NOW.endpoint } = Astro.props
         </span>
       </a>
     </li>
+    <li class="now-tile" data-tile="health">
+      <a class="now-link" href="/misc#health">
+        <span class="now-info">
+          <span class="now-label">Recovery</span>
+          <span class="now-figure"
+            ><span class="sk-line sk-figure"></span></span
+          >
+          <span class="now-foot"><span class="sk-line sk-foot"></span></span>
+        </span>
+        <svg class="moon" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="moon-disc" cx="50" cy="50" r="50"></circle>
+          <clipPath id="moon-phase"><path class="moon-lit"></path></clipPath>
+          <g clip-path="url(#moon-phase)">
+            <circle class="moon-face" cx="50" cy="50" r="50"></circle>
+            <g class="moon-seas">
+              <circle cx="64" cy="26" r="11"></circle>
+              <circle cx="40" cy="42" r="7"></circle>
+              <circle cx="72" cy="55" r="6"></circle>
+              <circle cx="50" cy="70" r="13"></circle>
+              <circle cx="33" cy="62" r="4"></circle>
+              <circle cx="83" cy="40" r="4"></circle>
+              <circle cx="72" cy="80" r="5"></circle>
+            </g>
+          </g>
+        </svg>
+      </a>
+    </li>
   </ul>
 </now-feed>
 
@@ -120,9 +148,10 @@ const { endpoint = NOW.endpoint } = Astro.props
 
     /* Phone: two columns. The listen across the top, then the poster in
        the first column standing the height of the tokens and the
-       portfolio stacked in the second. From 34rem of column: three, the
-       listen over the tokens with the poster beside both, and the
-       portfolio across all three under them. */
+       portfolio stacked in the second, and the health across the foot.
+       From 34rem of column: three, the listen over the tokens with the
+       poster beside both, and under them the health in the first and the
+       portfolio across the other two. */
     .now-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -132,7 +161,7 @@ const { endpoint = NOW.endpoint } = Astro.props
       padding: 0;
       list-style: none;
 
-      [data-tile="listen"] {
+      :is([data-tile="listen"], [data-tile="health"]) {
         grid-column: 1 / -1;
       }
 
@@ -161,8 +190,13 @@ const { endpoint = NOW.endpoint } = Astro.props
           grid-row: 2;
         }
 
+        [data-tile="health"] {
+          grid-column: 1;
+          grid-row: 3;
+        }
+
         [data-tile="portfolio"] {
-          grid-column: 1 / -1;
+          grid-column: 2 / -1;
           grid-row: 3;
         }
       }
@@ -453,11 +487,12 @@ const { endpoint = NOW.endpoint } = Astro.props
       }
     }
 
-    /* The two figure tiles: a label at the top, a figure and one line at
+    /* The figure tiles: a label at the top, a figure and one line at
        the foot. Their runs (cost and messages) sit on one line where the
        tile has room and two where it does not, never one cut short; the
        space between them is the only separator. */
-    :is([data-tile="tokens"], [data-tile="portfolio"]) .now-foot {
+    :is([data-tile="tokens"], [data-tile="portfolio"], [data-tile="health"])
+      .now-foot {
       flex-wrap: wrap;
       gap: 0 var(--space-xs);
       overflow: visible;
@@ -649,7 +684,7 @@ const { endpoint = NOW.endpoint } = Astro.props
       }
     }
 
-    [aria-busy="true"] .now-dot,
+    &[aria-busy="true"] .now-dot,
     [data-empty] .now-dot {
       display: none;
     }
@@ -705,7 +740,8 @@ const { endpoint = NOW.endpoint } = Astro.props
 
     .now-axis {
       justify-content: space-between;
-      gap: var(--space-s);
+      gap: var(--space-2xs);
+      white-space: nowrap;
       min-block-size: 1lh;
       font-size: var(--step--2);
       line-height: 1.4;
@@ -713,16 +749,70 @@ const { endpoint = NOW.endpoint } = Astro.props
       font-variant-numeric: tabular-nums;
     }
 
-    @container (width >= 34rem) {
-      [data-tile="tokens"] .now-link,
-      [data-tile="portfolio"] .now-link {
+    /* Health: a moon, the tile's one object as the record and the poster
+       are theirs, lit over as much of its disc as the day's recovery. The
+       night side keeps the disc whole on either scheme. */
+    [data-tile="health"] {
+      .now-link {
         flex-direction: row;
-        align-items: stretch;
-        gap: var(--space-m);
+        align-items: center;
+        gap: var(--space-2xs);
       }
 
-      [data-tile="tokens"] .now-link {
+      /* The day drops under the name where the two do not fit a line. */
+      .now-label {
+        flex-wrap: wrap;
+        justify-content: start;
+        gap: 0 var(--space-2xs);
+      }
+
+      .now-label span {
+        white-space: nowrap;
+      }
+    }
+
+    .moon {
+      flex: none;
+      inline-size: 5.75rem;
+      rotate: -18deg;
+    }
+
+    .moon-disc {
+      fill: light-dark(var(--neutral-12), var(--neutral-6));
+    }
+
+    .moon-face {
+      fill: light-dark(var(--neutral-4), var(--neutral-12));
+    }
+
+    .moon-seas {
+      fill: var(--black-a2);
+    }
+
+    &[aria-busy="true"] .moon-disc,
+    [data-empty] .moon-disc {
+      fill: var(--neutral-3);
+    }
+
+    @container (width >= 34rem) {
+      :is([data-tile="tokens"], [data-tile="portfolio"]) .now-link {
+        flex-direction: row;
+        align-items: stretch;
         gap: var(--space-s);
+      }
+
+      /* What the tile's column leaves beside the words. */
+      .moon {
+        inline-size: min(5.5rem, 36cqi - 9rem);
+      }
+
+      .now-axis .chart-keys {
+        gap: var(--space-xs);
+
+        /* The two dates alone where the keys would push past the tile. */
+        @container (width < 41rem) {
+          display: none;
+        }
       }
 
       .now-side {
@@ -734,7 +824,7 @@ const { endpoint = NOW.endpoint } = Astro.props
       }
 
       [data-tile="portfolio"] .now-info {
-        flex: 0 0 10rem;
+        flex: 0 0 7.25rem;
         justify-content: center;
       }
 
