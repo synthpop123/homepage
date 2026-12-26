@@ -1,6 +1,7 @@
 ---
 import AuthorCard from "@/components/AuthorCard.astro"
 import Flights from "@/components/Flights.astro"
+import Health from "@/components/Health.astro"
 import MetaPage from "@/components/MetaPage.astro"
 import PageTitle from "@/components/PageTitle.astro"
 import Movies from "@/components/Movies.astro"
@@ -19,7 +20,7 @@ const friends = (await getCollection("friends")).sort((a, b) =>
   a.data.name.localeCompare(b.data.name),
 )
 
-// The five live sections share one request (lib/client/misc.ts), which
+// The six live sections share one request (lib/client/misc.ts), which
 // would otherwise leave only once the first module script ran. The preload
 // below starts it with the CSS and JS, and the scripts pick up the
 // in-flight response (default fetch mode/credentials, which is what a bare
@@ -31,7 +32,7 @@ const head = byId(SECTIONS.misc)
   <MetaPage
     slot="head"
     title="Misc"
-    description="Friends, a portfolio, films, music, Switch playtime and flights, live from my own services, and the hardware I use."
+    description="Friends, health, a portfolio, films, music, Switch playtime and flights, live from my own services, and the hardware I use."
   />
   <link rel="preconnect" href={API} crossorigin slot="head">
   <link rel="preload" as="fetch" href={MISC.endpoint} crossorigin slot="head">
@@ -48,6 +49,10 @@ const head = byId(SECTIONS.misc)
         <AuthorCard author={friend} standalone />
       ))}
     </ul>
+  </section>
+  <section>
+    <SectionHead {...head.health} />
+    <Health />
   </section>
   <section>
     <SectionHead {...head.portfolio} />

@@ -33,6 +33,7 @@ import * as now from "../src/lib/client/now"
 import * as portfolio from "../src/lib/client/portfolio"
 import * as switchPlay from "../src/lib/client/switch"
 import * as tokens from "../src/lib/client/tokens/schema"
+import * as whoop from "../src/lib/client/whoop"
 
 const DECODERS: Record<
   string,
@@ -47,6 +48,7 @@ const DECODERS: Record<
   portfolio,
   now,
   homelab,
+  whoop,
 }
 
 const SIBLING = path.resolve(

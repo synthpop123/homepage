@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "today": "2026-12-26",
+  "days": [
+    {
+      "date": "2026-12-13",
+      "recovery": null,
+      "strain": null,
+      "sleep": null
+    },
+    {
+      "date": "2026-12-14",
+      "recovery": null,
+      "strain": null,
+      "sleep": null
+    },
+    {
+      "date": "2026-12-15",
+      "recovery": null,
+      "strain": null,
+      "sleep": null
+    },
+    {
+      "date": "2026-12-16",
+      "recovery": null,
+      "strain": null,
+      "sleep": null
+    },
+    {
+      "date": "2026-12-17",
+      "recovery": null,
+      "strain": 3.4,
+      "sleep": null
+    },
+    {
+      "date": "2026-12-18",
+      "recovery": 29,
+      "strain": 9.6,
+      "sleep": {
+        "deep": 129,
+        "rem": 85,
+        "light": 167,
+        "nap": 0
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "recovery": 36,
+      "strain": 5.4,
+      "sleep": {
+        "deep": 154,
+        "rem": 77,
+        "light": 188,
+        "nap": 43
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "recovery": 53,
+      "strain": 4.7,
+      "sleep": {
+        "deep": 113,
+        "rem": 96,
+        "light": 207,
+        "nap": 113
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "recovery": 78,
+      "strain": 11.4,
+      "sleep": {
+        "deep": 114,
+        "rem": 62,
+        "light": 179,
+        "nap": 0
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "recovery": 52,
+      "strain": 13.1,
+      "sleep": {
+        "deep": 135,
+        "rem": 63,
+        "light": 228,
+        "nap": 0
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "recovery": 45,
+      "strain": 7.6,
+      "sleep": {
+        "deep": 123,
+        "rem": 93,
+        "light": 192,
+        "nap": 0
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "recovery": 61,
+      "strain": 5.8,
+      "sleep": {
+        "deep": 110,
+        "rem": 81,
+        "light": 172,
+        "nap": 0
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "recovery": 61,
+      "strain": 6,
+      "sleep": {
+        "deep": 89,
+        "rem": 66,
+        "light": 191,
+        "nap": 76
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "recovery": 81,
+      "strain": 15.9,
+      "sleep": {
+        "deep": 108,
+        "rem": 42,
+        "light": 142,
+        "nap": 115
+      }
+    }
+  ]
+}

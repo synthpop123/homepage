@@ -60,6 +60,7 @@ describe("architecture invariants", () => {
       "src/lib/client/portfolio-returns.ts",
       "src/lib/client/switch.ts",
       "src/lib/client/treemap.ts",
+      "src/lib/client/whoop.ts",
     ]
     for await (const file of new Glob("src/lib/client/tokens/*.ts").scan(".")) {
       if (!file.endsWith(".test.ts")) pureModules.push(file)

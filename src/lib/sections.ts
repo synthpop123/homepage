@@ -13,6 +13,11 @@ export const SECTIONS = {
   misc: [
     { id: "friends", label: "Friends" },
     {
+      id: "health",
+      label: "Health",
+      source: { href: "https://www.whoop.com/", label: "WHOOP" },
+    },
+    {
       id: "portfolio",
       label: "Portfolio",
       source: {

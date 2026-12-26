@@ -86,4 +86,12 @@ export const API_SERVICES: readonly ApiService[] = [
     serves:
       "The self-hosted machines: each one’s status, load and hardware, and the health of its containers.",
   },
+  {
+    name: "whoop",
+    source: "WHOOP",
+    storage: "D1",
+    refreshed: "On its webhooks, and every 30 min",
+    serves:
+      "Two weeks of recovery, strain and sleep by stage. Lengths of sleep only, never when it began or ended.",
+  },
 ]

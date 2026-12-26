@@ -21,12 +21,12 @@ const host = new URL(API).host
 const reads = [
   [
     "/misc",
-    "The five snapshots /misc draws in one response: flights, movies, music, portfolio and switch. A section that cannot be served within five seconds is null, and the others still arrive.",
+    "The six snapshots /misc draws in one response: flights, movies, music, portfolio, switch and whoop. A section that cannot be served within five seconds is null, and the others still arrive.",
   ],
   ...API_SERVICES.map(({ name, serves }) => [`/${name}/site`, serves]),
   [
     "/health",
-    "Liveness, and each view’s stored day, last change and, for Switch, last successful sync: 503 when a scheduled view is overdue.",
+    "Liveness, and each view’s stored day, last change and, for Switch and WHOOP, last successful sync: 503 when a scheduled view is overdue.",
   ],
 ] as const
 
@@ -236,7 +236,7 @@ const head = byId(SECTIONS.api)
     <SectionHead {...head["keyed-api"]} />
     <prose-content>
       <p>
-        My health data, for my own AI assistants. Reads take
+        The rest of my health data, for my own AI assistants. Reads take
         <code>WHOOP_API_TOKEN</code>
         as a bearer token, and
         <code>?start=</code>
