@@ -52,6 +52,28 @@ const writes = [
     "A quota report for codex, claude or opencode. Each plan is its own D1 row with its own capturedAt.",
   ],
   ["POST", "/switch/sync", "Runs the daily Switch sync now."],
+  [
+    "POST",
+    "/whoop/connect",
+    "A link that authorizes the Worker with WHOOP, good for ten minutes. WHOOP returns to /whoop/callback.",
+  ],
+  [
+    "POST",
+    "/whoop/webhook",
+    "WHOOP’s change events. Each is queued, and the next heartbeat reads the record it names.",
+  ],
+] as const
+
+const keyed = [
+  ["/whoop/api/days", "Recovery, sleep, strain and workouts, joined by day."],
+  [
+    "/whoop/api/<records>",
+    "WHOOP’s full records: cycles, recoveries, sleeps or workouts.",
+  ],
+  [
+    "/whoop/api/body",
+    "Height, weight and maximum heart rate, by the day they changed.",
+  ],
 ] as const
 
 const lanes = [
@@ -192,7 +214,9 @@ const head = byId(SECTIONS.api)
     <prose-content>
       <p>
         Every write takes a bearer token: <code>TOKENS_API_TOKEN</code> under
-        <code>/tokens</code>, <code>SWITCH_API_TOKEN</code> for the sync. The
+        <code>/tokens</code>, <code>SWITCH_API_TOKEN</code> for the sync,
+        <code>WHOOP_API_TOKEN</code>
+        to connect WHOOP, whose own events are signed instead. The
         <code>tokens</code>
         CLI runs with
         <code>TOKENS_API_URL={API}/tokens</code>.
@@ -201,6 +225,34 @@ const head = byId(SECTIONS.api)
         {writes.map(([method, path, text]) => (
           <div>
             <dt><span>{method}</span>{path}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </prose-content>
+  </section>
+
+  <section>
+    <SectionHead {...head["keyed-api"]} />
+    <prose-content>
+      <p>
+        My health data, for my own AI assistants. Reads take
+        <code>WHOOP_API_TOKEN</code>
+        as a bearer token, and
+        <code>?start=</code>
+        and <code>?end=</code> as days. The
+        <a
+          href={`${API}/whoop/openapi.json`}
+          target="_blank"
+          rel="noopener noreferrer"
+          >OpenAPI description</a
+        >
+        is public.
+      </p>
+      <dl class="endpoints">
+        {keyed.map(([path, text]) => (
+          <div>
+            <dt><span>GET</span>{path}</dt>
             <dd>{text}</dd>
           </div>
         ))}

@@ -73,6 +73,7 @@ export const SECTIONS = {
     { id: "services", label: "Services" },
     { id: "read-api", label: "Read API" },
     { id: "write-api", label: "Write API" },
+    { id: "keyed-api", label: "Keyed API" },
     { id: "architecture", label: "Architecture" },
     { id: "operations", label: "Operations" },
   ],

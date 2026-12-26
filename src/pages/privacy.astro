@@ -1,0 +1,47 @@
+---
+/**
+ * The privacy policy. WHOOP asks every app that reads its API for one, and
+ * shows a link to it when the app is authorized (cf-workers-api's whoop
+ * service).
+ */
+import MetaPage from "@/components/MetaPage.astro"
+import PageTitle from "@/components/PageTitle.astro"
+import Layout from "@/layouts/Layout.astro"
+
+const ext = { target: "_blank", rel: "noopener noreferrer" }
+---
+
+<Layout>
+  <MetaPage
+    slot="head"
+    title="Privacy"
+    description="What lkwplus.com records about its visitors, and what it does with the health data of its owner."
+  />
+  <PageTitle>Privacy</PageTitle>
+  <prose-content>
+    <h2 id="visitors">Visitors</h2>
+    <p>
+      This site has no accounts, no ads and no cookies. Page views are counted
+      with <a href="https://umami.is" {...ext}>Umami</a> on my own server, and
+      Cloudflare, which serves the site, handles each request on the way. None
+      of it is sold or shared.
+    </p>
+    <h2 id="whoop">WHOOP data</h2>
+    <p>
+      My API reads health data from
+      <a href="https://www.whoop.com" {...ext}>WHOOP</a>
+      for one account, which is mine. It accepts no other. The records are kept
+      in a private database on Cloudflare, and can be read only with my key. Any
+      figures shown on this site are ones I chose to publish.
+    </p>
+    <p>
+      Access can be revoked in the WHOOP app at any time, and records deleted in
+      WHOOP are deleted here too.
+    </p>
+    <h2 id="contact">Contact</h2>
+    <p>
+      Questions go to
+      <a href="mailto:hi@lkwplus.com">hi@lkwplus.com</a>.
+    </p>
+  </prose-content>
+</Layout>
